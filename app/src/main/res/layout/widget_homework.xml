@@ -32,7 +32,7 @@
                 android:text="Домашка"
                 android:textColor="@color/widget_text"
                 android:textSize="14sp"
-                android:textStyle="bold" />
+                android:fontFamily="sans-serif-medium" />
 
             <TextView
                 android:id="@+id/widget_group"

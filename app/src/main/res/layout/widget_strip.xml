@@ -28,7 +28,7 @@
             android:layout_marginEnd="12dp"
             android:maxLines="1"
             android:textSize="20sp"
-            android:textStyle="bold" />
+            android:fontFamily="sans-serif-medium" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -43,7 +43,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textSize="14sp"
-                android:textStyle="bold"
+                android:fontFamily="sans-serif-medium"
                 android:text="MyGub" />
 
             <TextView

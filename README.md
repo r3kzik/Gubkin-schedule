@@ -149,3 +149,4 @@ MyGub — неофициальное приложение, сделанное с
 - Kotlin и Jetpack Compose (Material 3), WorkManager, OkHttp, kotlinx.serialization.
 - Сборка: `./gradlew assembleRelease`. Релизный ключ подписи хранится только в секретах репозитория (`MYGUB_KEYSTORE`, `MYGUB_KEYSTORE_PASSWORD`). APK собирается автоматически в GitHub Actions: `main` → MyGub, `beta` → MyGub Beta, `lite` → MyGub Lite.
 - Данные: публичное API `lk.gubkin.ru/schedule/api/api.php`. Замены приходят в поле `changes` (новые значения `rooms` и `teachers`), переносы — в `movedFrom`/`movedTo`, подгруппа — в `subgroup` (0 означает всю группу).
+- Оформление: стиль «MyGub» сделан по методике [unslop](https://x.com/heydamir) by Damir Sokolovsky (@heydamir), CC BY 4.0. Шрифт [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) — SIL Open Font License 1.1, текст лицензии в `licenses/JetBrainsMono-OFL.txt`.

@@ -4,10 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
@@ -38,10 +36,18 @@ object DayImage {
     private const val PAD = 56f
     private val DAYS = listOf("Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье")
 
-    private fun paint(size: Float, color: Int, bold: Boolean = false) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+    /** «Средний» вес вместо жирного, как в приложении; моноширинный — для времени и аудиторий. */
+    private var mono: Typeface = Typeface.MONOSPACE
+    private val medium: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+
+    private fun paint(size: Float, color: Int, bold: Boolean = false, isMono: Boolean = false) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = size
         this.color = color
-        typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL)
+        typeface = when {
+            isMono -> mono
+            bold -> medium
+            else -> Typeface.DEFAULT
+        }
     }
 
     private fun layout(text: String, p: TextPaint, width: Int, maxLines: Int = 3): StaticLayout =
@@ -54,16 +60,18 @@ object DayImage {
 
     private fun roomText(l: Lesson) = l.room?.let { if (it.first().isDigit()) "ауд. $it" else it } ?: "аудитория не указана"
 
-    fun render(date: LocalDate, lessons: List<Lesson>, group: String?, c: ImageColors): Bitmap {
+    fun render(ctx: Context, date: LocalDate, lessons: List<Lesson>, group: String?, c: ImageColors): Bitmap {
+        mono = runCatching { androidx.core.content.res.ResourcesCompat.getFont(ctx, com.vadik.raspisanie.R.font.jetbrains_mono_medium) }
+            .getOrNull() ?: Typeface.MONOSPACE
         val inner = (W - PAD * 2).toInt()
         val timeW = 190
         val textW = inner - timeW - 48 - 40
 
-        val titleP = paint(64f, c.onPrimary, bold = true)
-        val subP = paint(34f, c.onPrimary)
-        val timeP = paint(42f, c.text, bold = true)
-        val endP = paint(32f, c.muted)
-        val roomP = paint(40f, c.primary, bold = true)
+        val titleP = paint(64f, c.text, bold = true)
+        val subP = paint(32f, c.muted, isMono = true)
+        val timeP = paint(40f, c.text, isMono = true)
+        val endP = paint(32f, c.muted, isMono = true)
+        val roomP = paint(40f, c.text, isMono = true)
         val subjP = paint(36f, c.text)
         val metaP = paint(29f, c.muted)
         val footP = paint(28f, c.muted)
@@ -72,18 +80,18 @@ object DayImage {
         class Row(val l: Lesson, val room: StaticLayout, val subj: StaticLayout, val meta: StaticLayout?, val h: Float)
         val rows = lessons.map { l ->
             val place = Campus.locate(l.room)?.summary
-            val room = layout(roomText(l) + (place?.let { " · $it" } ?: ""), TextPaint(roomP).apply { color = if (l.roomChanged) c.red else c.primary }, textW, 2)
+            val room = layout(roomText(l) + (place?.let { " · $it" } ?: ""), TextPaint(roomP).apply { color = if (l.roomChanged) c.red else c.text }, textW, 2)
             val subj = layout(l.subject, TextPaint(subjP).apply { isStrikeThruText = l.cancelled }, textW, 3)
             val metaText = listOfNotNull(
                 l.kind, l.teacher, l.subgroup?.let { "$it подгр." },
                 when {
-                    l.cancelled -> "ОТМЕНЕНА"
-                    l.moved -> "ПЕРЕНЕСЕНА" + (l.movedTo?.let { " на $it" } ?: "")
+                    l.cancelled -> "отменена"
+                    l.moved -> "перенесена" + (l.movedTo?.let { " на $it" } ?: "")
                     else -> null
                 },
             ).joinToString(" · ")
             val meta = metaText.takeIf { it.isNotBlank() }?.let { layout(it, metaP, textW, 2) }
-            val h = 40f + room.height + 10f + subj.height + (meta?.let { 10f + it.height } ?: 0f) + 40f
+            val h = 40f + room.height + 8f + subj.height + (meta?.let { 8f + it.height } ?: 0f) + 40f
             Row(l, room, subj, meta, maxOf(h, 150f))
         }
         val headerH = 250f
@@ -94,12 +102,13 @@ object DayImage {
         val cv = Canvas(bmp)
         cv.drawColor(c.background)
 
-        // --- шапка с градиентом
+        // --- шапка: та же поверхность, что у карточек, акцент — только тонкая черта
         val header = RectF(PAD, PAD * 0.8f, W - PAD, PAD * 0.8f + headerH - 40f)
-        val hp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(header.left, header.top, header.right, header.bottom, c.primary, c.tertiary, Shader.TileMode.CLAMP)
-        }
-        cv.drawRoundRect(header, 44f, 44f, hp)
+        cv.drawRoundRect(header, 40f, 40f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c.card })
+        cv.drawRoundRect(
+            RectF(header.left + 44f, header.bottom - 44f, header.left + 124f, header.bottom - 36f), 4f, 4f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c.primary },
+        )
         val today = LocalDate.now()
         val dayWord = when (date) {
             today -> " · сегодня"
@@ -117,29 +126,29 @@ object DayImage {
         val cardP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c.card }
         if (rows.isEmpty()) {
             val r = RectF(PAD, y, W - PAD, y + listH)
-            cv.drawRoundRect(r, 36f, 36f, cardP)
-            val p = paint(44f, c.text, bold = true).apply { textAlign = Paint.Align.CENTER }
-            cv.drawText("Пар нет 🎉", W / 2f, r.centerY() + 16f, p)
+            cv.drawRoundRect(r, 32f, 32f, cardP)
+            val p = paint(44f, c.muted).apply { textAlign = Paint.Align.CENTER }
+            cv.drawText("Пар нет", W / 2f, r.centerY() + 16f, p)
             y += listH
         }
         rows.forEach { row ->
             val r = RectF(PAD, y, W - PAD, y + row.h)
-            cv.drawRoundRect(r, 36f, 36f, cardP)
+            cv.drawRoundRect(r, 32f, 32f, cardP)
             // цветная полоска слева
             val stripe = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = if (row.l.cancelled || row.l.moved) c.muted else c.primary
             }
-            cv.drawRoundRect(RectF(r.left + 20f, r.top + 28f, r.left + 30f, r.bottom - 28f), 5f, 5f, stripe)
+            cv.drawRoundRect(RectF(r.left + 24f, r.top + 28f, r.left + 32f, r.bottom - 28f), 4f, 4f, stripe)
             cv.drawText(row.l.start, r.left + 56f, r.top + 40f + 42f, timeP)
             if (row.l.end.isNotBlank()) cv.drawText(row.l.end, r.left + 56f, r.top + 40f + 90f, endP)
             var ty = r.top + 40f
             val tx = r.left + 56f + timeW
             cv.save(); cv.translate(tx, ty); row.room.draw(cv); cv.restore()
-            ty += row.room.height + 10f
+            ty += row.room.height + 8f
             cv.save(); cv.translate(tx, ty); row.subj.draw(cv); cv.restore()
             ty += row.subj.height
             row.meta?.let { m ->
-                ty += 10f
+                ty += 8f
                 cv.save(); cv.translate(tx, ty); m.draw(cv); cv.restore()
             }
             y += row.h + 24f

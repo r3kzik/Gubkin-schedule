@@ -73,52 +73,15 @@ import kotlin.math.sin
  */
 @Composable
 fun AuroraBackground(animated: Boolean, content: @Composable BoxScope.() -> Unit) {
+    // Фон — одна ровная поверхность (у стилей «Градиент», «Закат», «Зефир» — их неподвижный градиент).
+    // Никаких плавающих цветных пятен: цвет живёт в содержимом, а не в фоне.
     val g = LocalGlass.current
-    // фазу читаем внутри drawBehind — анимация перерисовывает только фон, без рекомпозиции
-    val phase: State<Float>? = if (animated) {
-        val inf = rememberInfiniteTransition(label = "aurora")
-        inf.animateFloat(
-            initialValue = 0f,
-            targetValue = (2 * Math.PI).toFloat(),
-            animationSpec = infiniteRepeatable(tween(40_000, easing = LinearEasing), RepeatMode.Restart),
-            label = "phase",
-        )
-    } else null
-    if (g.flat) {
-        Box(Modifier.fillMaxSize().background(g.base), content = content)
-        return
-    }
     val cs = MaterialTheme.colorScheme
-    // «Градиент»: сочный фон из оттенков темы (светлые контейнеры днём, тёмные — ночью)
-    val bg = if (g.gradient) Brush.linearGradient(
+    val bg = if (g.gradient && !g.flat) Brush.linearGradient(
         listOf(cs.primaryContainer, cs.tertiaryContainer, cs.secondaryContainer),
         start = Offset.Zero, end = Offset.Infinite,
     ) else androidx.compose.ui.graphics.SolidColor(g.base)
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(bg)
-            .drawBehind {
-                val t = phase?.value ?: 0.8f
-                val w = size.width
-                val h = size.height
-                val r = maxOf(w, h) * 0.55f
-                val points = listOf(
-                    Offset(w * (0.15f + 0.12f * cos(t)), h * (0.12f + 0.06f * sin(t * 2))),
-                    Offset(w * (0.90f + 0.10f * sin(t)), h * (0.40f + 0.10f * cos(t))),
-                    Offset(w * (0.30f + 0.15f * sin(t + 1f)), h * (0.88f + 0.06f * cos(t * 2 + 1f))),
-                )
-                points.forEachIndexed { i, c ->
-                    val color = g.aurora[i % g.aurora.size]
-                    drawCircle(
-                        brush = Brush.radialGradient(listOf(color, color.copy(alpha = 0f)), center = c, radius = r),
-                        radius = r,
-                        center = c,
-                    )
-                }
-            },
-        content = content,
-    )
+    Box(Modifier.fillMaxSize().background(bg), content = content)
 }
 
 // ============================================================ стекло
@@ -174,7 +137,7 @@ fun Modifier.fadeEdges(topPx: Float = 60f, bottomPx: Float = 70f): Modifier = th
         )
     }
 
-/** Стеклянная карточка; при нажатии слегка «проседает» с пружинкой. */
+/** Карточка стиля; при нажатии чуть уменьшается (без пружины). */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
@@ -188,11 +151,7 @@ fun GlassCard(
     val sh = shape ?: skinShape(26)
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        if (pressed) g.pressScale else 1f,
-        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-        label = "press",
-    )
+    val scale by animateFloatAsState(if (pressed) g.pressScale else 1f, tween(140, easing = Ease), label = "press")
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
         Box(
             modifier
@@ -221,29 +180,37 @@ fun GlassIconButton(
             tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .align(Alignment.Center)
-                .size(22.dp)
+                .size(20.dp)
                 .graphicsLayer { rotationZ = iconRotation },
         )
     }
 }
 
-/** Пилюля-переключатель (для выбора темы, подгруппы и т. п.). */
+/** Кнопка-переключатель (выбор темы, подгруппы, действия под списком). */
 @Composable
-fun GlassPill(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun GlassPill(text: String, selected: Boolean, modifier: Modifier = Modifier, icon: ImageVector? = null, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val bg by androidx.compose.animation.animateColorAsState(
-        if (selected) cs.primary else Color.Transparent, tween(250), label = "pillBg",
+        if (selected) cs.primary else Color.Transparent, tween(160, easing = Ease), label = "pillBg",
     )
     val fg by androidx.compose.animation.animateColorAsState(
-        if (selected) cs.onPrimary else cs.onSurface, tween(250), label = "pillFg",
+        if (selected) cs.onPrimary else cs.onSurface, tween(160, easing = Ease), label = "pillFg",
     )
-    GlassCard(modifier, shape = RoundedCornerShape(50), onClick = onClick) {
-        Box(Modifier.background(bg).padding(horizontal = 16.dp, vertical = 9.dp)) {
+    // кнопка, а не таблетка: радиус как у полей и кнопок
+    GlassCard(modifier, shape = RoundedCornerShape(10.dp), onClick = onClick) {
+        Row(
+            Modifier.background(bg).padding(start = if (icon != null) 12.dp else 14.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(8.dp))
+            }
             Text(
                 text,
                 color = fg,
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
             )
         }
     }
@@ -256,26 +223,27 @@ fun GlassTopBar(title: String, onBack: (() -> Unit)?, backIcon: ImageVector = Ic
         Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 8.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            GlassIconButton(backIcon, "Назад", onClick = onBack)
-            Spacer(Modifier.width(14.dp))
+            GlassIconButton(backIcon, "Назад", size = 40.dp, onClick = onBack)
+            Spacer(Modifier.width(12.dp))
         }
-        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Medium)
     }
 }
 
 /** Заголовок раздела над стеклянной карточкой. */
 @Composable
 fun SectionTitle(text: String) {
+    // обычный регистр, без разрядки: иерархия — размером и цветом, а не капсом
     Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 22.dp, top = 18.dp, bottom = 8.dp),
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp),
     )
 }
 
@@ -356,12 +324,12 @@ private fun PlainTabRow(items: List<TabItem>, selected: Int, modifier: Modifier,
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(i) },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(item.icon, contentDescription = item.title, tint = c, modifier = Modifier.size(26.dp))
+                Icon(item.icon, contentDescription = item.title, tint = c, modifier = Modifier.size(28.dp))
                 Text(
                     item.title,
                     style = MaterialTheme.typography.labelSmall,
                     color = c,
-                    fontWeight = if (i == selected) FontWeight.Bold else FontWeight.Normal,
+                    fontWeight = if (i == selected) FontWeight.Medium else FontWeight.Normal,
                 )
             }
         }
@@ -383,7 +351,7 @@ private fun IslandTabBar(items: List<TabItem>, selected: Int, onSelect: (Int) ->
             BoxWithConstraints(Modifier.fillMaxSize().padding(6.dp)) {
                 val cell = maxWidth / items.size
                 val x by androidx.compose.animation.core.animateDpAsState(
-                    cell * selected, spring(dampingRatio = 0.72f, stiffness = 380f), label = "tabInd",
+                    cell * selected, tween(220, easing = Ease), label = "tabInd",
                 )
                 Box(
                     Modifier
@@ -407,12 +375,12 @@ private fun IslandTabBar(items: List<TabItem>, selected: Int, onSelect: (Int) ->
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Icon(item.icon, contentDescription = item.title, tint = c, modifier = Modifier.size(22.dp))
+                            Icon(item.icon, contentDescription = item.title, tint = c, modifier = Modifier.size(24.dp))
                             Text(
                                 item.title,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = c,
-                                fontWeight = if (i == selected) FontWeight.Bold else FontWeight.Normal,
+                                fontWeight = if (i == selected) FontWeight.Medium else FontWeight.Normal,
                             )
                         }
                     }

@@ -1,5 +1,8 @@
 package com.vadik.raspisanie.ui
 
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.Icons
 import android.content.Intent
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -89,7 +92,7 @@ fun LessonNotesSection(key: String, state: UiState, vm: MainViewModel) {
         uri?.let { vm.attachGalleryPhoto(key, it) }
     }
 
-    Text("Заметки и фото", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    Text("Заметки и фото", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
     Spacer(Modifier.height(8.dp))
     OutlinedTextField(
         value = text,
@@ -121,14 +124,14 @@ fun LessonNotesSection(key: String, state: UiState, vm: MainViewModel) {
     }
     Spacer(Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        GlassPill("📷 Сфотографировать", selected = false) {
+        GlassPill("Сфотографировать", selected = false, icon = Icons.Outlined.PhotoCamera) {
             runCatching {
                 val f = vm.newPhotoFile()
                 pendingPhoto = f
                 takePhoto.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f))
             }
         }
-        GlassPill("🖼 Из галереи", selected = false) {
+        GlassPill("Из галереи", selected = false, icon = Icons.Outlined.Image) {
             pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
     }

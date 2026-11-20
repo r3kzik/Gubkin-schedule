@@ -73,7 +73,7 @@ fun ThemeEditorScreen(state: UiState, vm: MainViewModel) {
                 .fillMaxSize()
                 .fadeEdges(40f, 70f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp)
+                .padding(horizontal = 16.dp)
                 .padding(top = 12.dp)
                 .navigationBarsPadding()
                 .padding(bottom = 32.dp),
@@ -93,7 +93,7 @@ fun ThemeEditorScreen(state: UiState, vm: MainViewModel) {
                     Modifier
                         .fillMaxWidth()
                         .clickable { stylesOpen = !stylesOpen }
-                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -159,7 +159,7 @@ fun ThemeEditorScreen(state: UiState, vm: MainViewModel) {
                     Modifier
                         .fillMaxWidth()
                         .clickable { colorsOpen = !colorsOpen }
-                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
@@ -169,7 +169,7 @@ fun ThemeEditorScreen(state: UiState, vm: MainViewModel) {
                             .background(current?.let { Brush.linearGradient(listOf(Color(it.seed), Color(it.seed).copy(alpha = 0.8f))) } ?: rainbow)
                             .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape),
                     )
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             current?.title ?: "Цвета обоев",
@@ -287,13 +287,7 @@ fun ThemeEditorScreen(state: UiState, vm: MainViewModel) {
                         PercentSlider("Плотность стекла", prefs.glassPercent) { v ->
                             vm.updatePrefs { it.copy(glassPercent = v) }
                         }
-                        Hint("Меньше — прозрачнее, больше — более матовое.")
-                        Divider()
-                        SwitchRow(
-                            "Живой фон",
-                            "Плавно переливающиеся цветные пятна за стеклом",
-                            prefs.animatedBackground,
-                        ) { v -> vm.updatePrefs { it.copy(animatedBackground = v) } }
+                        Hint("Меньше — прозрачнее, больше — более матовое")
                     }
                 }
             }
@@ -301,9 +295,9 @@ fun ThemeEditorScreen(state: UiState, vm: MainViewModel) {
             // ---------------- иконка
             SectionTitle("Иконка")
             SettingsCard {
-                Row(Modifier.padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconPreview(Color(Accents.seedOf(if (prefs.accent == "dynamic") "blue" else prefs.accent)))
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(Modifier.width(16.dp))
                     Text(
                         "Иконка на рабочем столе перекрашивается в цвет интерфейса. " +
                             "Смена применяется, когда вы выходите из приложения.",
@@ -341,9 +335,9 @@ private fun PercentSlider(title: String, value: Int, onDone: (Int) -> Unit) {
 private fun SamplePreview(group: String) {
     val cs = MaterialTheme.colorScheme
     GlassCard(Modifier.fillMaxWidth().padding(top = 4.dp), strong = true) {
-        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Text("Предпросмотр", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
-            Text(group, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(group, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("Пн" to "21", "Вт" to "22", "Ср" to "23", "Чт" to "24", "Пт" to "25").forEachIndexed { i, (d, n) ->
@@ -356,7 +350,7 @@ private fun SamplePreview(group: String) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(d, style = MaterialTheme.typography.labelSmall, color = if (sel) cs.onPrimary else cs.onSurfaceVariant)
-                        Text(n, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (sel) cs.onPrimary else cs.onSurface)
+                        Text(n, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = if (sel) cs.onPrimary else cs.onSurface)
                     }
                 }
             }
@@ -365,17 +359,17 @@ private fun SamplePreview(group: String) {
                 Row(Modifier.padding(12.dp)) {
                     Box(Modifier.width(4.dp).height(64.dp).clip(RoundedCornerShape(2.dp)).background(cs.primary))
                     Spacer(Modifier.width(10.dp))
-                    Column(Modifier.width(46.dp)) {
-                        Text("10:15", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Column(Modifier.width(48.dp)) {
+                        Text("10:15", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
                         Text("11:45", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     }
                     Column {
                         Text("Аналитическая геометрия", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                            Icon(Icons.Filled.Place, null, Modifier.size(14.dp), tint = changedColor())
-                            Text(" ауд. 2358", style = MaterialTheme.typography.bodySmall, color = changedColor(), fontWeight = FontWeight.Bold)
+                            Icon(Icons.Filled.Place, null, Modifier.size(16.dp), tint = changedColor())
+                            Text(" ауд. 2358", style = MaterialTheme.typography.bodySmall, color = changedColor(), fontWeight = FontWeight.Medium)
                             Spacer(Modifier.width(10.dp))
-                            Icon(Icons.Filled.Person, null, Modifier.size(14.dp), tint = cs.onSurfaceVariant)
+                            Icon(Icons.Filled.Person, null, Modifier.size(16.dp), tint = cs.onSurfaceVariant)
                             Text(" Агеенко К. В.", style = MaterialTheme.typography.bodySmall)
                         }
                     }
@@ -401,12 +395,12 @@ private fun StyleTile(st: StyleInfo, prefs: Prefs, selected: Boolean, modifier: 
             Box(Modifier.fillMaxWidth().height(128.dp)) {
                 AuroraBackground(animated = false) {
                     Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        GlassCard(Modifier.fillMaxWidth().height(34.dp), shape = skinShape(14), strong = true) {
+                        GlassCard(Modifier.fillMaxWidth().height(32.dp), shape = skinShape(14), strong = true) {
                             Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 repeat(4) { i ->
                                     Box(
                                         Modifier
-                                            .padding(end = 5.dp)
+                                            .padding(end = 4.dp)
                                             .size(width = 18.dp, height = 20.dp)
                                             .clip(skinShape(8))
                                             .background(if (i == 1) cs.primary else cs.onSurface.copy(alpha = 0.12f)),
@@ -417,12 +411,12 @@ private fun StyleTile(st: StyleInfo, prefs: Prefs, selected: Boolean, modifier: 
                         repeat(2) { i ->
                             GlassCard(Modifier.fillMaxWidth().height(32.dp), shape = skinShape(14)) {
                                 Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.width(3.dp).height(18.dp).clip(RoundedCornerShape(2.dp)).background(if (i == 0) cs.primary else cs.tertiary))
+                                    Box(Modifier.width(4.dp).height(20.dp).clip(RoundedCornerShape(2.dp)).background(if (i == 0) cs.primary else cs.tertiary))
                                     Spacer(Modifier.width(6.dp))
                                     Column {
                                         Box(Modifier.width(60.dp).height(6.dp).clip(CircleShape).background(cs.onSurface.copy(alpha = 0.7f)))
                                         Spacer(Modifier.height(4.dp))
-                                        Box(Modifier.width(38.dp).height(5.dp).clip(CircleShape).background(cs.onSurface.copy(alpha = 0.3f)))
+                                        Box(Modifier.width(40.dp).height(4.dp).clip(CircleShape).background(cs.onSurface.copy(alpha = 0.3f)))
                                     }
                                 }
                             }
@@ -434,18 +428,18 @@ private fun StyleTile(st: StyleInfo, prefs: Prefs, selected: Boolean, modifier: 
                         Modifier
                             .align(Alignment.TopEnd)
                             .padding(6.dp)
-                            .size(22.dp)
+                            .size(24.dp)
                             .clip(CircleShape)
                             .background(cs.primary),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Filled.Check, null, tint = cs.onPrimary, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Filled.Check, null, tint = cs.onPrimary, modifier = Modifier.size(16.dp))
                     }
                 }
             }
         }
         Column(Modifier.fillMaxWidth().background(outer.surfaceContainerHigh.copy(alpha = 0.6f)).padding(10.dp)) {
-            Text(st.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(st.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
             Text(st.description, style = MaterialTheme.typography.bodySmall, color = outer.onSurfaceVariant, maxLines = 2)
         }
     }
@@ -461,13 +455,13 @@ private fun IconPreview(seed: Color) {
             .background(Brush.linearGradient(listOf(seed, seed.copy(red = seed.red * 0.7f, green = seed.green * 0.7f, blue = seed.blue * 0.85f)))),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Box(Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(Color.White), contentAlignment = Alignment.Center) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 repeat(2) { r ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         repeat(3) { c ->
                             Box(
-                                Modifier.size(5.dp).clip(RoundedCornerShape(1.5.dp))
+                                Modifier.size(4.dp).clip(RoundedCornerShape(1.5.dp))
                                     .background(if (r == 1 && c == 2) Color(0xFF2B3445) else Color(0x332B3445)),
                             )
                         }

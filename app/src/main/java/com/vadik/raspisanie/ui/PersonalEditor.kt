@@ -85,7 +85,7 @@ fun PersonalEditorDialog(initial: PersonalDraft, vm: MainViewModel) {
                         ).show()
                     },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("📅  " + dateText(d.date)) }
+                ) { Text(dateText(d.date)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { pickTime(d.start) { t ->
                         // конец сдвигаем вместе с началом, сохраняя длительность

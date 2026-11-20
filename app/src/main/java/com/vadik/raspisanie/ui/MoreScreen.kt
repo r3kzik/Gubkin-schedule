@@ -43,7 +43,7 @@ fun MoreScreen(state: UiState, vm: MainViewModel) {
                 .fillMaxSize()
                 .fadeEdges(40f, 70f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp)
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
             // ---------------- разделы: сначала те, которых нет внизу
@@ -74,7 +74,7 @@ fun MoreScreen(state: UiState, vm: MainViewModel) {
                     ) { vm.openPersonalEditor(e.date, e) }
                     Divider()
                 }
-                NavRow("＋ Добавить дело", "Дату, время и повтор можно выбрать") { vm.openPersonalEditor(today) }
+                NavRow("Добавить дело", "Дату, время и повтор можно выбрать") { vm.openPersonalEditor(today) }
             }
 
             SectionTitle("Нижняя панель")
@@ -113,7 +113,7 @@ private fun SectionRow(id: String, onClick: () -> Unit) {
         ) {
             Icon(Tabs.icon(id), contentDescription = null, tint = cs.onPrimaryContainer)
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(Tabs.fullTitle(id), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(Tabs.subtitle(id), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
@@ -143,7 +143,7 @@ private fun BarPreview(bar: List<String>, shape: String) {
     ) {
         bar.forEach { id ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Tabs.icon(id), contentDescription = null, tint = cs.primary, modifier = Modifier.size(22.dp))
+                Icon(Tabs.icon(id), contentDescription = null, tint = cs.primary, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.height(2.dp))
                 Text(Tabs.title(id), style = MaterialTheme.typography.labelSmall)
             }

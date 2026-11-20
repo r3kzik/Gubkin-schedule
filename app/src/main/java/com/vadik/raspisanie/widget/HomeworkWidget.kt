@@ -48,7 +48,7 @@ class HomeworkWidget : AppWidgetProvider() {
             )
             v.setTextColor(R.id.widget_group, if (urgent > 0) p.red else p.muted)
             if (list.isEmpty()) {
-                v.setTextViewText(R.id.widget_empty, "Всё сделано 🎉\nДобавить ДЗ — во вкладке «Предметы»")
+                v.setTextViewText(R.id.widget_empty, "Всё сделано\nДобавить ДЗ — во вкладке «Предметы»")
                 v.setViewVisibility(R.id.widget_empty, View.VISIBLE)
                 return v
             }

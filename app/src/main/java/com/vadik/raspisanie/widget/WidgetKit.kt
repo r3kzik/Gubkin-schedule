@@ -118,16 +118,16 @@ object WidgetKit {
         if (day.date == today) {
             if (day.currentIndex >= 0) {
                 val l = day.lessons[day.currentIndex]
-                return Next("СЕЙЧАС · до ${l.end.ifBlank { l.start }}", l, null)
+                return Next("Сейчас · до ${l.end.ifBlank { l.start }}", l, null)
             }
             active.firstOrNull { timeKey(it.start) > nowMin }?.let { l ->
                 val mins = timeKey(l.start) - nowMin
                 val inTxt = if (mins < 60) "через $mins мин" else "в ${l.start}"
-                return Next("ДАЛЕЕ · $inTxt", l, null)
+                return Next("Далее · $inTxt", l, null)
             }
         }
-        val first = active.firstOrNull() ?: return Next(dayWord(day.date, today).uppercase(), null, "Пар нет 🎉")
-        return Next("${dayWord(day.date, today).uppercase()} · ${first.start}", first, null)
+        val first = active.firstOrNull() ?: return Next(dayWord(day.date, today), null, "Пар нет")
+        return Next("${dayWord(day.date, today).replaceFirstChar { it.uppercase() }} · ${first.start}", first, null)
     }
 
     fun dayWord(date: LocalDate, today: LocalDate): String = when (date) {

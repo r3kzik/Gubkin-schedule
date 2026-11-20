@@ -15,11 +15,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import com.vadik.raspisanie.R
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.ColorUtils
 import com.vadik.raspisanie.data.Accents
+
+/** Единая кривая для всех анимаций: быстрый старт, мягкая остановка, без пружин. */
+val Ease = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
+/** Моноширинный шрифт для времени и номеров аудиторий — как табличка на двери. */
+val Mono = FontFamily(
+    Font(R.font.jetbrains_mono_regular, FontWeight.Normal),
+    Font(R.font.jetbrains_mono_medium, FontWeight.Medium),
+)
 
 /** Цвета «стекла» и фона, которые нужны поверх Material-схемы. */
 @Immutable
@@ -177,9 +191,10 @@ private fun animated(target: ColorScheme): ColorScheme {
 data class StyleInfo(val id: String, val title: String, val description: String)
 
 val STYLES = listOf(
+    StyleInfo("mygub", "MyGub", "Спокойный графит, один акцент и время моноширинным шрифтом"),
     StyleInfo("material", "Material You", "Стиль Android: цвета из обоев, тональные карточки"),
-    StyleInfo("glass", "Жидкое стекло", "Полупрозрачные карточки и живой цветной фон"),
-    StyleInfo("night", "Ночное стекло", "Тёмное дымчатое стекло с неоновым свечением"),
+    StyleInfo("glass", "Жидкое стекло", "Полупрозрачные карточки на светлом фоне"),
+    StyleInfo("night", "Ночное стекло", "Тёмное дымчатое стекло"),
     StyleInfo("ios", "Как в iOS", "Чистые сгруппированные списки, как в «Настройках» iPhone"),
     StyleInfo("gradient", "Градиент", "Сочный переливающийся фон и белые матовые карточки"),
     StyleInfo("amoled", "AMOLED", "Чистый чёрный с тонкой цветной обводкой — бережёт батарею"),
@@ -187,7 +202,7 @@ val STYLES = listOf(
     StyleInfo("catppuccin", "Catppuccin", "Мягкая пастельная палитра: Latte днём, Mocha ночью"),
     StyleInfo("nord", "Nord", "Холодные северные тона — спокойно для глаз"),
     StyleInfo("sunset", "Закат", "Персиковый, коралловый и сиреневый градиент"),
-    StyleInfo("ocean", "Океан", "Глубокое тёмное стекло с бирюзовым свечением"),
+    StyleInfo("ocean", "Океан", "Тёмное стекло в морских тонах"),
     StyleInfo("pastel", "Зефир", "Нежные пастельные переливы и светлые карточки"),
     StyleInfo("mono", "Минимализм", "Только чёрное и белое, тонкие линии, ничего лишнего"),
 )
@@ -330,11 +345,67 @@ private fun fixedScheme(style: String, dark: Boolean): ColorScheme? = when (styl
     else -> null
 }
 
+/** Акцент MyGub: из выбранного цвета, но с яркостью под тему — чтобы читался и на графите, и на белом. */
+private fun toneAccent(seed: Color, dark: Boolean): Color {
+    val hsl = FloatArray(3)
+    ColorUtils.colorToHSL(seed.toArgb(), hsl)
+    hsl[1] = hsl[1].coerceIn(0.22f, 0.5f)
+    hsl[2] = if (dark) 0.64f else 0.32f
+    return Color(ColorUtils.HSLToColor(hsl))
+}
+
+/**
+ * Стиль MyGub: нейтральный графит для фона, карточек и текста (три роли текста),
+ * один акцент. Цвета у типов пар (лекция, семинар, лаба) приглушены и что-то значат.
+ */
+private fun mygubScheme(seed: Color, dark: Boolean): ColorScheme {
+    val a = toneAccent(seed, dark)
+    return if (dark) darkColorScheme(
+        primary = a, onPrimary = Color(0xFF0F0F10),
+        primaryContainer = Color(ColorUtils.blendARGB(0xFF19191B.toInt(), a.toArgb(), 0.22f)), onPrimaryContainer = Color(0xFFEDEDED),
+        secondary = Color(0xFF8FA3BF), onSecondary = Color(0xFF0F0F10),
+        secondaryContainer = Color(0xFF232838), onSecondaryContainer = Color(0xFFEDEDED),
+        tertiary = Color(0xFFC9A26B), onTertiary = Color(0xFF0F0F10),
+        tertiaryContainer = Color(0xFF332A1E), onTertiaryContainer = Color(0xFFEDEDED),
+        background = Color(0xFF141415), onBackground = Color(0xFFEDEDED),
+        surface = Color(0xFF141415), onSurface = Color(0xFFEDEDED),
+        surfaceVariant = Color(0xFF232325), onSurfaceVariant = Color(0xFFA1A1A6),
+        surfaceContainerLowest = Color(0xFF0F0F10), surfaceContainerLow = Color(0xFF171718),
+        surfaceContainer = Color(0xFF19191B), surfaceContainerHigh = Color(0xFF1E1E20),
+        surfaceContainerHighest = Color(0xFF232325),
+        outline = Color(0xFF85858B), outlineVariant = Color(0xFF29292C),
+        error = Color(0xFFE5484D), onError = Color(0xFF0F0F10),
+        inverseSurface = Color(0xFFEDEDED), inverseOnSurface = Color(0xFF141415),
+    ) else lightColorScheme(
+        primary = a, onPrimary = Color.White,
+        primaryContainer = Color(ColorUtils.blendARGB(0xFFFFFFFF.toInt(), a.toArgb(), 0.14f)), onPrimaryContainer = Color(0xFF171717),
+        secondary = Color(0xFF4E6A8F), onSecondary = Color.White,
+        secondaryContainer = Color(0xFFE6ECF4), onSecondaryContainer = Color(0xFF171717),
+        tertiary = Color(0xFF8F642A), onTertiary = Color.White,
+        tertiaryContainer = Color(0xFFF4ECDF), onTertiaryContainer = Color(0xFF171717),
+        background = Color(0xFFFAFAFA), onBackground = Color(0xFF171717),
+        surface = Color(0xFFFAFAFA), onSurface = Color(0xFF171717),
+        surfaceVariant = Color(0xFFF4F4F5), onSurfaceVariant = Color(0xFF525252),
+        surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF7F7F8),
+        surfaceContainer = Color.White, surfaceContainerHigh = Color.White,
+        surfaceContainerHighest = Color(0xFFF4F4F5),
+        outline = Color(0xFF737373), outlineVariant = Color(0xFFE6E6E7),
+        error = Color(0xFFDC2626), onError = Color.White,
+        inverseSurface = Color(0xFF171717), inverseOnSurface = Color(0xFFFAFAFA),
+    )
+}
+
 /** Цветовая схема для стиля. */
 @Composable
 fun schemeFor(style: String, dark: Boolean, accent: String): ColorScheme {
     fixedScheme(style, dark)?.let { return it }
     val ctx = LocalContext.current
+    if (style == "mygub") {
+        val seed = if (accent == "dynamic" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)).primary
+        } else Color(Accents.seedOf(accent))
+        return mygubScheme(seed, dark)
+    }
     val base = when {
         accent == "dynamic" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
@@ -375,11 +446,40 @@ private fun lerpToWhite(c: Color, f: Float): Color =
 
 /** «Кожа» стиля: заливки карточек, рамки, фон. */
 fun skinFor(style: String, scheme: ColorScheme, dark: Boolean, cornerPercent: Int, glassPercent: Int): GlassColors {
+    val raw = skinRaw(style, scheme, dark, cornerPercent, glassPercent)
+    // ни в одном стиле: блика сверху, цветной неоновой рамки и цветных пятен на фоне.
+    // Глубина — от ступеней поверхности и тонкой линии (у AMOLED остаётся своя тонкая обводка).
+    val hairline = scheme.onSurface.copy(alpha = 0.08f)
+    return raw.copy(
+        sheen = Color.Transparent,
+        aurora = emptyList(),
+        borderTop = if (style == "amoled" || raw.borderTop.alpha == 0f) raw.borderTop else hairline,
+        borderBottom = if (style == "amoled" || raw.borderBottom.alpha == 0f) raw.borderBottom else hairline,
+        pressScale = 0.98f,
+    )
+}
+
+private fun skinRaw(style: String, scheme: ColorScheme, dark: Boolean, cornerPercent: Int, glassPercent: Int): GlassColors {
     val p = scheme.primary
     val k = glassPercent.coerceIn(50, 150) / 100f
     val corner = cornerPercent.coerceIn(50, 150) / 100f
     fun al(x: Float) = (x * k).coerceIn(0f, 1f)
     return when (style) {
+        // MyGub: ровные карточки на графите с тонкой линией, радиус ~16
+        "mygub" -> GlassColors(
+            dark = dark,
+            fill = scheme.surfaceContainer,
+            fillStrong = scheme.surfaceContainerHighest,
+            sheen = Color.Transparent,
+            borderTop = scheme.onSurface.copy(alpha = 0.08f),
+            borderBottom = scheme.onSurface.copy(alpha = 0.08f),
+            aurora = emptyList(),
+            base = scheme.background,
+            changed = scheme.error,
+            style = "mygub", flat = true,
+            cornerScale = corner * 0.62f,
+            pressScale = 0.98f,
+        )
         "night" -> GlassColors(
             dark = true,
             fill = Color(0xFF05060C).copy(alpha = al(0.42f)),

@@ -1,5 +1,7 @@
 package com.vadik.raspisanie.ui
 
+import androidx.compose.material.icons.outlined.TaskAlt
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -96,17 +98,17 @@ fun SubjectsScreen(state: UiState, vm: MainViewModel) {
         GlassTopBar("Предметы", onBack = null)
         LazyColumn(
             Modifier.fillMaxSize().fadeEdges(40f, 70f),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item { SectionTitle("Ближайшие задания") }
             if (open.isEmpty()) {
                 item {
                     GlassCard(Modifier.fillMaxWidth()) {
-                        Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("🎉", fontSize = 40.sp)
-                            Spacer(Modifier.height(6.dp))
-                            Text("Невыполненных заданий нет", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Outlined.TaskAlt, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
+                            Spacer(Modifier.height(12.dp))
+                            Text("Невыполненных заданий нет", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
                             Text(
                                 "Нажмите на предмет ниже, чтобы записать ДЗ",
                                 style = MaterialTheme.typography.bodySmall,
@@ -118,7 +120,7 @@ fun SubjectsScreen(state: UiState, vm: MainViewModel) {
             } else {
                 item {
                     GlassCard(Modifier.fillMaxWidth()) {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
                             open.take(6).forEach { h ->
                                 HomeworkRow(
                                     h,
@@ -146,7 +148,7 @@ fun SubjectsScreen(state: UiState, vm: MainViewModel) {
                     Text(
                         "Список появится после загрузки расписания.",
                         color = cs.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 22.dp),
+                        modifier = Modifier.padding(horizontal = 24.dp),
                     )
                 }
             }
@@ -198,12 +200,12 @@ private fun SubjectCard(
                     Text(
                         "$openCount",
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         color = cs.onPrimary,
                         modifier = Modifier
                             .clip(CircleShape)
                             .background(cs.primary)
-                            .padding(horizontal = 10.dp, vertical = 3.dp),
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
             }
@@ -242,7 +244,7 @@ fun HomeworkRow(h: Homework, showSubject: Boolean = false, onToggle: () -> Unit,
     val fill by animateColorAsState(if (h.done) cs.primary else Color.Transparent, tween(200), label = "chk")
     val scale by animateFloatAsState(
         if (h.done) 1f else 0.6f,
-        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        tween(180, easing = Ease),
         label = "chkScale",
     )
     Row(
@@ -255,7 +257,7 @@ fun HomeworkRow(h: Homework, showSubject: Boolean = false, onToggle: () -> Unit,
     ) {
         Box(
             Modifier
-                .size(26.dp)
+                .size(28.dp)
                 .clip(CircleShape)
                 .background(fill)
                 .border(2.dp, if (h.done) cs.primary else cs.outline, CircleShape)
@@ -312,7 +314,7 @@ fun HomeworkRow(h: Homework, showSubject: Boolean = false, onToggle: () -> Unit,
                         else -> cs.onSurface.copy(alpha = 0.06f)
                     },
                 )
-                .padding(horizontal = 9.dp, vertical = 3.dp),
+                .padding(horizontal = 8.dp, vertical = 4.dp),
         )
     }
 }
@@ -376,7 +378,7 @@ fun HomeworkEditorDialog(draft: HomeworkDraft, vm: MainViewModel) {
                     GlassPill("Через неделю", selected = due == today.plusWeeks(1)) { due = today.plusWeeks(1) }
                     GlassPill("Через 2 недели", selected = due == today.plusWeeks(2)) { due = today.plusWeeks(2) }
                     GlassPill("Без срока", selected = due == null) { due = null }
-                    GlassPill(if (custom) "📅 ${dueLabel(due, today)}" else "📅 Выбрать дату", selected = custom) { picking = true }
+                    GlassPill(if (custom) dueLabel(due, today) else "Выбрать дату", selected = custom, icon = Icons.Outlined.CalendarMonth) { picking = true }
                 }
                 if (draft.id != null) {
                     Spacer(Modifier.height(10.dp))

@@ -70,15 +70,15 @@ fun ToolsScreen(state: UiState, vm: MainViewModel) {
                 .fillMaxSize()
                 .fadeEdges(40f, 70f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp)
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
             // ---------------- итог последнего действия
             if (state.toolsBusy || state.toolsMessage != null) {
                 GlassCard(Modifier.fillMaxWidth().padding(top = 8.dp), shape = skinShape(22), tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (state.toolsBusy) {
-                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.size(12.dp))
                             Text("Минутку…")
                         } else {
@@ -192,7 +192,7 @@ fun ToolsScreen(state: UiState, vm: MainViewModel) {
                                 .clickable { vm.exportToCalendar(c.id, pickAuto); pickCalendar = null }
                                 .padding(vertical = 10.dp),
                         ) {
-                            Text(c.name, fontWeight = if (c.id == prefs.calendarId) FontWeight.Bold else FontWeight.Medium)
+                            Text(c.name, fontWeight = if (c.id == prefs.calendarId) FontWeight.Medium else FontWeight.Medium)
                             if (c.account.isNotBlank()) Text(c.account, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }

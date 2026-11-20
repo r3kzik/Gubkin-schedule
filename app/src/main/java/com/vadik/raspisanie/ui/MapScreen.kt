@@ -1,5 +1,7 @@
 package com.vadik.raspisanie.ui
 
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.Icons
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -126,7 +128,7 @@ private val LABELS = mapOf(
     "dk" to "ДК\n«Губкинец»",
     "lib" to "Библиотека",
     "main" to "Главный\nкорпус",
-    "canteen" to "🍽",
+    "canteen" to "Столовая",
     "k3" to "3 корпус",
 )
 
@@ -154,8 +156,8 @@ fun MapScreen(state: UiState, vm: MainViewModel) {
                 .fillMaxSize()
                 .fadeEdges(40f, 70f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp)
-                .padding(top = 18.dp, bottom = 32.dp),
+                .padding(horizontal = 16.dp)
+                .padding(top = 20.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             // ---------------- схема — прокручивается вместе со страницей
@@ -242,7 +244,7 @@ fun MapScreen(state: UiState, vm: MainViewModel) {
             // ---------------- студгородок
             SectionTitle("Студенческий городок")
             InfoCard {
-                Campus.dormAddresses.forEach { Text("🏠 $it", style = MaterialTheme.typography.bodyMedium) }
+                Campus.dormAddresses.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 Spacer(Modifier.height(8.dp))
                 Campus.dormServices.forEach {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
@@ -278,13 +280,13 @@ private fun RoomResult(loc: RoomLocation, onShow: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     GlassCard(Modifier.fillMaxWidth(), strong = true, tint = cs.primary.copy(alpha = 0.12f), onClick = onShow) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text("Аудитория ${loc.room}", style = MaterialTheme.typography.labelLarge, color = cs.primary, fontWeight = FontWeight.Bold)
-            Text(loc.summary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("Аудитория ${loc.room}", style = MaterialTheme.typography.labelLarge, color = cs.primary, fontWeight = FontWeight.Medium)
+            Text(loc.summary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
             loc.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant) }
             loc.building.numbering?.let {
                 Text("Нумерация: $it", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
-            Text("Показать на схеме →", style = MaterialTheme.typography.labelLarge, color = cs.primary, modifier = Modifier.padding(top = 6.dp))
+            Text("Показать на схеме", style = MaterialTheme.typography.labelLarge, color = cs.primary, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
@@ -298,7 +300,7 @@ private fun PoiRow(p: Poi, onClick: () -> Unit) {
 
 @Composable
 private fun PoiLine(p: Poi, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp)) { PoiText(p) }
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp)) { PoiText(p) }
 }
 
 @Composable
@@ -321,8 +323,8 @@ private fun BuildingCard(id: String, state: UiState, onClose: () -> Unit, onPoi:
     GlassCard(Modifier.fillMaxWidth(), strong = true) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(b.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                GlassPill("✕", selected = false, onClick = onClose)
+                Text(b.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                GlassIconButton(Icons.Outlined.Close, "Закрыть", onClick = onClose)
             }
             Text(b.description, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
             b.numbering?.let {
@@ -348,13 +350,13 @@ private fun BuildingCard(id: String, state: UiState, onClose: () -> Unit, onPoi:
             }.sortedWith(compareBy({ it.first }, { timeKey(it.second.start) }))
             if (mine.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
-                Text("Мои пары здесь на этой неделе", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text("Мои пары здесь на этой неделе", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
                 mine.take(8).forEach { (d, l) ->
                     val loc = Campus.locate(l.room)
                     Text(
                         "${d.format(dm)}, ${l.start} — ${l.subject} · ауд. ${loc?.room ?: l.room}" + (loc?.floorLabel?.let { ", $it" } ?: ""),
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 3.dp),
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                 }
             }
@@ -362,7 +364,7 @@ private fun BuildingCard(id: String, state: UiState, onClose: () -> Unit, onPoi:
             val pois = Campus.pois.filter { it.buildingId == id }
             if (pois.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
-                Text("Что здесь", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text("Что здесь", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
                 // сортируем по этажу: цокольный, 1, 2, …, потом прочее
                 fun floorKey(f: String?): Int = when {
                     f == null -> 99
@@ -374,7 +376,7 @@ private fun BuildingCard(id: String, state: UiState, onClose: () -> Unit, onPoi:
                         floor.replaceFirstChar { it.uppercase() },
                         style = MaterialTheme.typography.labelMedium,
                         color = cs.primary,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(top = 8.dp),
                     )
                     list.forEach { p ->
@@ -413,9 +415,6 @@ private fun CampusMap(
     var zoomLevel by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
 
-    val pulse by rememberInfiniteTransition(label = "pin").animateFloat(
-        0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "p",
-    )
 
     GlassCard(modifier.fillMaxWidth(), strong = true) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -527,7 +526,7 @@ private fun CampusMap(
                         val style = TextStyle(
                             color = color,
                             fontSize = if (id == "canteen") 18.sp else 13.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center,
                             lineHeight = 14.sp,
                         )
@@ -538,13 +537,13 @@ private fun CampusMap(
                         }
                     }
                     // значки: самолёт на 2 корпусе, вход в главный
-                    emoji(measurer, "✈️", Offset(600f, 110f), base)
-                    emoji(measurer, "⬆", Offset(430f, 715f), base)
+                    emoji(measurer, "✈", Offset(600f, 110f), base, cs.onSurfaceVariant)
+                    emoji(measurer, "↑", Offset(430f, 715f), base, cs.onSurfaceVariant)
                     // булавка над выбранным зданием
                     selected?.let { id ->
                         val c = LABEL_AT[id] ?: return@let
                         val pin = Offset(c.x, c.y - 70f)
-                        drawCircle(cs.primary.copy(alpha = (1f - pulse) * 0.45f), radius = 18f + pulse * 30f, center = pin)
+                        drawCircle(cs.primary.copy(alpha = 0.18f), radius = 32f, center = pin)
                         val path = Path().apply {
                             moveTo(pin.x - 16f, pin.y)
                             lineTo(pin.x, pin.y + 34f)
@@ -557,7 +556,7 @@ private fun CampusMap(
                         pinFloor?.let { f ->
                             val lay = measurer.measure(
                                 f,
-                                TextStyle(color = cs.onPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                                TextStyle(color = cs.onPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium),
                             )
                             val k = 1f / base
                             val w = lay.size.width * k + 20f
@@ -575,8 +574,8 @@ private fun CampusMap(
     }
 }
 
-private fun DrawScope.emoji(measurer: androidx.compose.ui.text.TextMeasurer, text: String, at: Offset, base: Float) {
-    val lay = measurer.measure(text, TextStyle(fontSize = 18.sp))
+private fun DrawScope.emoji(measurer: androidx.compose.ui.text.TextMeasurer, text: String, at: Offset, base: Float, color: Color) {
+    val lay = measurer.measure(text, TextStyle(fontSize = 18.sp, color = color))
     val k = 1f / base
     withTransform({ scale(k, k, pivot = at) }) {
         drawText(lay, topLeft = Offset(at.x - lay.size.width / 2f, at.y - lay.size.height / 2f))

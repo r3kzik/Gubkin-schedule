@@ -78,7 +78,7 @@ fun SettingsScreen(state: UiState, vm: MainViewModel) {
                 .fillMaxSize()
                 .fadeEdges(40f, 70f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp)
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
             // ---------------- оформление
@@ -238,7 +238,7 @@ internal fun Label(text: String) {
         text,
         style = MaterialTheme.typography.bodyLarge,
         fontWeight = FontWeight.Medium,
-        modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 2.dp),
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 2.dp),
     )
 }
 
@@ -248,7 +248,7 @@ internal fun Hint(text: String) {
         text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
     )
 }
 
@@ -256,7 +256,7 @@ internal fun Hint(text: String) {
 @Composable
 internal fun <T> Pills(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
     FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -272,7 +272,7 @@ internal fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChan
         Modifier
             .fillMaxWidth()
             .clickable { onChange(!checked) }
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -290,7 +290,7 @@ internal fun NavRow(title: String, subtitle: String, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -310,12 +310,12 @@ internal fun NavRow(title: String, subtitle: String, onClick: () -> Unit) {
 internal fun ColorDot(fill: Brush, selected: Boolean, label: String, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val scale by animateFloatAsState(
-        if (selected) 1.12f else 1f,
-        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+        if (selected) 1.06f else 1f,
+        tween(180, easing = Ease),
         label = "dot",
     )
     Column(
-        Modifier.width(62.dp).clickable(onClick = onClick),
+        Modifier.width(64.dp).clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -340,7 +340,7 @@ internal fun ColorDot(fill: Brush, selected: Boolean, label: String, onClick: ()
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             color = if (selected) cs.onSurface else cs.onSurfaceVariant,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
         )
     }
 }
@@ -388,16 +388,16 @@ private fun AboutCard(ctx: Context) {
                 Modifier
                     .size(56.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Brush.linearGradient(listOf(cs.primary, cs.tertiary))),
+                    .background(cs.primary),
                 contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Box(Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(Color.White), contentAlignment = Alignment.Center) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         repeat(2) { r ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 repeat(3) { c ->
                                     Box(
-                                        Modifier.size(5.dp).clip(RoundedCornerShape(1.5.dp))
+                                        Modifier.size(4.dp).clip(RoundedCornerShape(1.5.dp))
                                             .background(if (r == 1 && c == 2) cs.primary else Color(0x332B3445)),
                                     )
                                 }
@@ -407,7 +407,7 @@ private fun AboutCard(ctx: Context) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text("MyGub", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("MyGub", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
             Text(appVersion(ctx), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
             Text(
@@ -418,7 +418,7 @@ private fun AboutCard(ctx: Context) {
             Text(
                 AUTHOR_TG,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 color = cs.onPrimaryContainer,
                 modifier = Modifier
                     .padding(top = 4.dp)
@@ -429,7 +429,7 @@ private fun AboutCard(ctx: Context) {
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                "Сделано студентом для студентов Губкинского ❤️",
+                "Сделано студентом для студентов Губкинского",
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
                 textAlign = TextAlign.Center,

@@ -23,9 +23,9 @@ object Morning {
         }
         val lines = mutableListOf<String>()
         lessons.forEach { l -> lines += "${l.start} · ${room(l)} · ${l.subject}" + (if (l.changed) " (изменения)" else "") }
-        cancelled.forEach { l -> lines += "✕ ${l.start} · ${l.subject} — " + if (l.cancelled) "отменена" else "перенесена" }
-        own.forEach { l -> lines += "● ${l.start} · ${l.subject}" + (l.room?.let { " · $it" } ?: "") }
-        if (hw.isNotEmpty()) lines += "📝 Сдать сегодня: " + hw.joinToString(", ") { it.subject }
+        cancelled.forEach { l -> lines += "${l.start} · ${l.subject} — " + if (l.cancelled) "отменена" else "перенесена" }
+        own.forEach { l -> lines += "${l.start} · ${l.subject}" + (l.room?.let { " · $it" } ?: "") }
+        if (hw.isNotEmpty()) lines += "Сдать сегодня: " + hw.joinToString(", ") { it.subject }
         return Summary(title, lines)
     }
 }

@@ -95,13 +95,13 @@ fun PickerScreen(p: PickerState, canClose: Boolean, vm: MainViewModel) {
                 p.message?.let {
                     Text(
                         it,
-                        Modifier.padding(horizontal = 22.dp, vertical = 8.dp),
+                        Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 LazyColumn(
                     Modifier.fillMaxSize().fadeEdges(40f, 70f),
-                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 32.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(p.faculties, key = { it.id }) { f ->
@@ -109,7 +109,7 @@ fun PickerScreen(p: PickerState, canClose: Boolean, vm: MainViewModel) {
                             Text(
                                 f.name,
                                 style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                             )
                         }
                     }
@@ -124,20 +124,20 @@ fun PickerScreen(p: PickerState, canClose: Boolean, vm: MainViewModel) {
                     singleLine = true,
                     shape = skinShape(22),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                 )
                 val q = Repository.normalizeCode(query)
                 val filtered = p.groups.filter { Repository.normalizeCode(it.code).contains(q) }
                 if (filtered.isEmpty()) {
                     Text(
                         if (p.groups.isEmpty()) "На этом факультете нет групп с расписанием" else "Ничего не найдено",
-                        Modifier.padding(22.dp),
+                        Modifier.padding(24.dp),
                     )
                 }
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(140.dp),
                     modifier = Modifier.fillMaxSize().fadeEdges(40f, 70f),
-                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 32.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {

@@ -72,8 +72,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: beta-${{ github.run_number }}
-          name: MyGub Beta 2.5.${{ github.run_number }}
-          body: "🧪 Тестовая версия MyGub с новыми функциями. Ставится РЯДОМ с основным приложением (отдельная иконка MyGub Beta). Может содержать ошибки. Скачайте **mygub-beta.apk** ниже. Дальше приложение обновляется само: Настройки → Обновления."
+          name: MyGub Beta 2.6.${{ github.run_number }}
+          body: |
+            Тестовая версия MyGub 2.6: новый стиль «MyGub» по умолчанию — спокойный графит, хвойный акцент, время и аудитории моноширинным JetBrains Mono, табличка аудитории у идущей пары, без мигания и пружинок.
+
+            Ставится рядом с основным приложением (отдельная иконка MyGub Beta) и может содержать ошибки. Скачайте **mygub-beta.apk** ниже — дальше приложение обновляется само: Настройки → Обновления.
+
+            Редизайн сделан по методике unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. Шрифт JetBrains Mono — SIL Open Font License 1.1.
           files: mygub-beta.apk
           prerelease: true
           make_latest: false

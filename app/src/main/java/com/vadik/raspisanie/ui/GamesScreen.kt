@@ -1,5 +1,11 @@
 package com.vadik.raspisanie.ui
 
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.Redeem
+import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.Icons
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -79,23 +85,27 @@ fun GamesScreen() {
         }
         else -> Column(Modifier.fillMaxSize()) {
             GlassTopBar("Игры", onBack = null)
-            Column(Modifier.padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Hint("Только в бете и только ради развлечения — перемена ведь не бесконечная 🙂")
-                GameCard("🧱", "Тетрис", "Классика: собирай линии, скорость растёт с уровнем") { game = "tetris" }
-                GameCard("🎰", "Апгрейдер", "Рискни предметом ради более дорогого. Монеты игровые, ничего настоящего") { game = "upgrader" }
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Hint("Только в бете и только ради развлечения — перемена ведь не бесконечная")
+                GameCard(Icons.Outlined.GridView, "Тетрис", "Классика: собирай линии, скорость растёт с уровнем") { game = "tetris" }
+                GameCard(Icons.Outlined.TrendingUp, "Апгрейдер", "Рискни предметом ради более дорогого. Монеты игровые, ничего настоящего") { game = "upgrader" }
             }
         }
     }
 }
 
 @Composable
-private fun GameCard(emoji: String, title: String, text: String, onClick: () -> Unit) {
+private fun GameCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, text: String, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
     GlassCard(Modifier.fillMaxWidth(), shape = skinShape(26), onClick = onClick) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(emoji, fontSize = 40.sp)
+        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(cs.surfaceContainerHighest),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icon, contentDescription = null, tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                 Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -141,9 +151,9 @@ private fun TetrisScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         GlassTopBar("Тетрис", onBack = onBack)
         val v = version // перерисовка при каждом ходе
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Счёт ${engine.score}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Счёт ${engine.score}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                 Text(
                     "Линии ${engine.lines} · Уровень ${engine.level} · Рекорд $best",
                     style = MaterialTheme.typography.bodySmall,
@@ -223,7 +233,7 @@ private fun TetrisScreen(onBack: () -> Unit) {
                                 else -> "Тетрис"
                             },
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Medium,
                         )
                         if (engine.over) Text("Счёт: ${engine.score}", style = MaterialTheme.typography.bodyLarge)
                         Text(
@@ -245,7 +255,7 @@ private fun TetrisScreen(onBack: () -> Unit) {
         }
         // кнопки управления
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             ControlButton("◀") { if (running) { engine.move(-1); changed() } }
@@ -273,7 +283,7 @@ private fun ControlButton(label: String, onClick: () -> Unit) {
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = cs.onPrimaryContainer)
+        Text(label, fontSize = 20.sp, fontWeight = FontWeight.Medium, color = cs.onPrimaryContainer)
     }
 }
 
@@ -322,11 +332,11 @@ private fun UpgraderScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         GlassTopBar("Апгрейдер", onBack = onBack)
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp).padding(bottom = 24.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("🪙 $coins", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("$coins монет", style = MaterialTheme.typography.titleLarge, fontFamily = Mono, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                 Text("Апгрейдов: $wins ✓ / $losses ✕", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
 
@@ -346,19 +356,19 @@ private fun UpgraderScreen(onBack: () -> Unit) {
                             drawCircle(cs.primary, 10f, center)
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 70.dp)) {
-                            Text("%.1f %%".format(chance * 100), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text("%.1f %%".format(chance * 100), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
                             Text("шанс", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ItemBadge(from, "Твой предмет")
-                        Text("  →  ", fontWeight = FontWeight.Bold)
+                        Text("  →  ", fontWeight = FontWeight.Medium)
                         ItemBadge(target, "Цель")
                     }
                     result?.let {
                         Spacer(Modifier.height(8.dp))
-                        Text(it, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        Text(it, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
                     }
                     Spacer(Modifier.height(10.dp))
                     GlassPill(if (spinning) "Крутим…" else "АПГРЕЙД", selected = from != null && target != null && !spinning) {
@@ -376,7 +386,7 @@ private fun UpgraderScreen(onBack: () -> Unit) {
                             if (win) {
                                 inventory.add(t.id)
                                 wins++
-                                result = "Успех! ${t.emoji} ${t.name} теперь твой"
+                                result = "Успех: ${t.emoji} ${t.name} теперь твой"
                             } else {
                                 losses++
                                 result = "Не повезло — ${f.emoji} ${f.name} сгорел"
@@ -406,13 +416,13 @@ private fun UpgraderScreen(onBack: () -> Unit) {
             }
             from?.let { f ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassPill("Продать за ${f.value} 🪙", selected = false) {
+                    GlassPill("Продать за ${f.value}", selected = false) {
                         if (spinning) return@GlassPill
                         selected?.let { inventory.removeAt(it) }
                         coins += f.value
                         selected = null
                         target = null
-                        result = "Продано: ${f.emoji} ${f.name} (+${f.value} 🪙)"
+                        result = "Продано: ${f.emoji} ${f.name} (+${f.value})"
                         save()
                     }
                 }
@@ -438,20 +448,20 @@ private fun UpgraderScreen(onBack: () -> Unit) {
             SectionTitle("Ящики")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val left = ((freeAt + Upgrader.FREE_COOLDOWN_MS - now) / 1000).coerceAtLeast(0)
-                GlassPill(if (left > 0) "🎁 Бесплатный через $left с" else "🎁 Бесплатный ящик", selected = left == 0L) {
+                GlassPill(if (left > 0) "Бесплатный через $left с" else "Бесплатный ящик", selected = left == 0L, icon = Icons.Outlined.Redeem) {
                     if (left > 0 || spinning) return@GlassPill
                     val got = Upgrader.crate(paid = false)
                     inventory.add(got.id)
                     freeAt = System.currentTimeMillis()
-                    result = "Из ящика: ${got.emoji} ${got.name} (${got.value} 🪙)"
+                    result = "Из ящика: ${got.emoji} ${got.name} (${got.value})"
                     save()
                 }
-                GlassPill("📦 Ящик за ${Upgrader.CRATE_PRICE} 🪙", selected = coins >= Upgrader.CRATE_PRICE) {
+                GlassPill("Ящик за ${Upgrader.CRATE_PRICE}", selected = coins >= Upgrader.CRATE_PRICE, icon = Icons.Outlined.Inventory2) {
                     if (coins < Upgrader.CRATE_PRICE || spinning) return@GlassPill
                     coins -= Upgrader.CRATE_PRICE
                     val got = Upgrader.crate(paid = true)
                     inventory.add(got.id)
-                    result = "Из ящика: ${got.emoji} ${got.name} (${got.value} 🪙)"
+                    result = "Из ящика: ${got.emoji} ${got.name} (${got.value})"
                     save()
                 }
             }
@@ -483,7 +493,7 @@ private fun ItemTile(item: UItem, selected: Boolean, onClick: () -> Unit) {
     ) {
         Text(item.emoji, fontSize = 28.sp)
         Text(item.name, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2)
-        Text("${item.value} 🪙", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = c)
+        Text("${item.value}", style = MaterialTheme.typography.labelSmall, fontFamily = Mono, color = c)
     }
 }
 
@@ -500,6 +510,6 @@ private fun ItemBadge(item: UItem?, placeholder: String) {
     ) {
         Text(item?.emoji ?: "?", fontSize = 22.sp)
         Text(item?.name ?: placeholder, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2)
-        if (item != null) Text("${item.value} 🪙", style = MaterialTheme.typography.labelSmall, color = c, fontWeight = FontWeight.Bold)
+        if (item != null) Text("${item.value}", style = MaterialTheme.typography.labelSmall, fontFamily = Mono, color = c, fontWeight = FontWeight.Medium)
     }
 }

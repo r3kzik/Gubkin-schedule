@@ -104,11 +104,11 @@ fun TeachersScreen(state: UiState, vm: MainViewModel) {
                 }
             },
             shape = RoundedCornerShape(50),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         )
         LazyColumn(
             Modifier.fillMaxSize().fadeEdges(40f, 70f),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 40.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (q.isEmpty()) {
@@ -128,7 +128,7 @@ fun TeachersScreen(state: UiState, vm: MainViewModel) {
                     )
                     if (ts.all == null && !ts.loadingList && ts.listTried) {
                         val ctx = LocalContext.current
-                        Row(Modifier.padding(start = 14.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.padding(start = 16.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             GlassPill("Повторить", selected = true) { vm.retryTeacherList() }
                             GlassPill("Отправить ответ сайта автору", selected = false) {
                                 shareRaw(ctx, vm.teacherRawFile(), "mygub_teacher_answer.txt", "Отправить ответ сайта")
@@ -150,14 +150,14 @@ fun TeachersScreen(state: UiState, vm: MainViewModel) {
 private fun TeacherRow(t: Teacher, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     GlassCard(Modifier.fillMaxWidth(), shape = skinShape(22), onClick = onClick) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(40.dp).clip(CircleShape).background(cs.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 val initials = t.fullName.split(' ').filter { it.isNotBlank() }.take(2)
                     .joinToString("") { it.first().uppercase() }
-                Text(initials, color = cs.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                Text(initials, color = cs.onPrimaryContainer, fontWeight = FontWeight.Medium)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -219,13 +219,13 @@ private fun TeacherDetail(ts: TeachersState, vm: MainViewModel) {
         LazyColumn(
             Modifier.fillMaxSize().fadeEdges(40f, 70f),
             state = listState,
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 40.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
                 GlassCard(Modifier.fillMaxWidth(), shape = skinShape(26), strong = true) {
                     Column(Modifier.padding(16.dp)) {
-                        Text(t.fullName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(t.fullName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                         t.department?.let {
                             Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                         }
@@ -261,7 +261,7 @@ private fun TeacherDetail(ts: TeachersState, vm: MainViewModel) {
             }
             if (w != null && !w.full) item {
                 GlassCard(Modifier.fillMaxWidth(), shape = skinShape(22), tint = cs.tertiary.copy(alpha = 0.14f)) {
-                    Column(Modifier.padding(14.dp)) {
+                    Column(Modifier.padding(16.dp)) {
                         Text(
                             w.note ?: "Сайт не отдал полное расписание преподавателя — показаны только пары из расписания вашей группы.",
                             style = MaterialTheme.typography.bodySmall,
@@ -321,9 +321,9 @@ private fun TeacherLessonCard(l: TeacherLesson, onMap: () -> Unit) {
     val red = changedColor()
     val inactive = l.cancelled || l.replaced || l.moved
     GlassCard(Modifier.fillMaxWidth().alpha(if (inactive) 0.55f else 1f), shape = skinShape(22)) {
-        Row(Modifier.padding(14.dp)) {
+        Row(Modifier.padding(16.dp)) {
             Column(Modifier.width(56.dp)) {
-                Text(l.start, fontWeight = FontWeight.Bold)
+                Text(l.start, fontWeight = FontWeight.Medium)
                 Text(l.end, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
             Column(Modifier.weight(1f)) {
@@ -332,13 +332,13 @@ private fun TeacherLessonCard(l: TeacherLesson, onMap: () -> Unit) {
                     Text(
                         l.room?.let { if (it.first().isDigit()) "ауд. $it" else it } ?: "аудитория не указана",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         color = if (l.roomChanged) red else cs.primary,
                     )
                     if (loc != null) {
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "на карте ›",
+                            "на карте",
                             style = MaterialTheme.typography.labelMedium,
                             color = cs.primary,
                             modifier = Modifier.clickable(onClick = onMap),
@@ -360,7 +360,7 @@ private fun TeacherLessonCard(l: TeacherLesson, onMap: () -> Unit) {
                     l.substitute -> "На замене"
                     else -> null
                 }
-                mark?.let { Text(it, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = red) }
+                mark?.let { Text(it, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium, color = red) }
             }
         }
     }

@@ -56,6 +56,18 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.EventAvailable
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.LocalCafe
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Person
@@ -252,7 +264,7 @@ fun ScheduleScreen(state: UiState, vm: MainViewModel) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         // ---------------- шапка: сегодняшняя дата крупно, группа мелко под ней
         Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 8.dp, bottom = 6.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -260,21 +272,17 @@ fun ScheduleScreen(state: UiState, vm: MainViewModel) {
                     Text(
                         today.format(HEADER_DATE).replaceFirstChar { it.uppercase() },
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1,
                     )
                     // тестовая сборка помечена, чтобы не путать с основной
                     if (androidx.compose.ui.platform.LocalContext.current.packageName.endsWith(".beta")) {
                         Text(
-                            "BETA",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = cs.onTertiary,
-                            modifier = Modifier
-                                .padding(start = 8.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(cs.tertiary)
-                                .padding(horizontal = 7.dp, vertical = 1.dp),
+                            "beta",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontFamily = Mono,
+                            color = cs.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 8.dp),
                         )
                     }
                 }
@@ -295,7 +303,7 @@ fun ScheduleScreen(state: UiState, vm: MainViewModel) {
 
         // ---------------- неделя и дни
         GlassCard(
-            Modifier.padding(horizontal = 14.dp).fillMaxWidth(),
+            Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
             shape = skinShape(26),
             strong = true,
         ) {
@@ -371,8 +379,8 @@ private fun WeekHeader(
                 targetState = monday,
                 transitionSpec = {
                     val dir = if (targetState > initialState) 1 else -1
-                    (slideInHorizontally(tween(300)) { dir * it / 2 } + fadeIn(tween(300))) togetherWith
-                        (slideOutHorizontally(tween(300)) { -dir * it / 2 } + fadeOut(tween(200)))
+                    (slideInHorizontally(tween(300, easing = Ease)) { dir * it / 6 } + fadeIn(tween(300, easing = Ease))) togetherWith
+                        (slideOutHorizontally(tween(220, easing = Ease)) { -dir * it / 6 } + fadeOut(tween(160, easing = Ease)))
                 },
                 label = "week",
             ) { m ->
@@ -380,21 +388,25 @@ private fun WeekHeader(
                     Text(
                         "${m.format(DM)} – ${m.plusDays(6).format(DM)}",
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = Mono,
+                        fontWeight = FontWeight.Medium,
                     )
-                    // чётная / нечётная неделя — цветной меткой
+                    // чётная / нечётная неделя: тихая подпись и точка своего цвета
                     val even = WeekParity.isEven(weekNumber)
                     val cs = MaterialTheme.colorScheme
-                    Text(
-                        "$weekNumber-я неделя · ${if (even) "ЧЁТНАЯ" else "НЕЧЁТНАЯ"}",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (even) cs.primary else cs.tertiary,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(if (even) cs.primary else cs.tertiary))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "$weekNumber-я неделя · ${if (even) "чётная" else "нечётная"}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = cs.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
-        AnimatedVisibility(visible = !isCurrentWeek, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+        AnimatedVisibility(visible = !isCurrentWeek, enter = fadeIn(tween(180, easing = Ease)), exit = fadeOut(tween(160, easing = Ease))) {
             GlassPill("Сегодня", selected = true, onClick = onToday)
         }
         IconButton(onClick = onNext) {
@@ -403,7 +415,7 @@ private fun WeekHeader(
     }
 }
 
-/** Дни недели: выбранный день подсвечен «пилюлей», которая плавно переезжает с пружинкой. */
+/** Дни недели: выбранный день подсвечен плашкой акцентного цвета, она плавно переезжает. */
 @Composable
 private fun DayStrip(
     days: List<LocalDate>,
@@ -417,19 +429,15 @@ private fun DayStrip(
     BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
         val cell = maxWidth / 7
         val index = days.indexOf(selected).coerceAtLeast(0)
-        val x by animateDpAsState(
-            cell * index,
-            spring(dampingRatio = 0.72f, stiffness = 380f),
-            label = "indicator",
-        )
+        val x by animateDpAsState(cell * index, tween(220, easing = Ease), label = "indicator")
         Box(
             Modifier
                 .offset(x = x)
                 .width(cell)
-                .height(54.dp)
-                .padding(horizontal = 3.dp)
-                .clip(skinShape(22))
-                .background(Brush.verticalGradient(listOf(cs.primary, cs.primary.copy(alpha = 0.78f)))),
+                .height(56.dp)
+                .padding(horizontal = 4.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(cs.primary),
         )
         Row(Modifier.fillMaxWidth()) {
             days.forEachIndexed { i, d ->
@@ -441,14 +449,14 @@ private fun DayStrip(
                         d == today -> cs.primary
                         else -> cs.onSurface
                     },
-                    tween(250),
+                    tween(180, easing = Ease),
                     label = "dayFg",
                 )
                 Column(
                     Modifier
                         .width(cell)
-                        .height(54.dp)
-                        .clip(skinShape(22))
+                        .height(56.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -460,13 +468,14 @@ private fun DayStrip(
                     Text(
                         d.dayOfMonth.toString(),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = if (d == today || isSel) FontWeight.Bold else FontWeight.Normal,
+                        fontFamily = Mono,
+                        fontWeight = if (d == today || isSel) FontWeight.Medium else FontWeight.Normal,
                         color = fg,
                     )
                     Box(
                         Modifier
                             .padding(top = 2.dp)
-                            .size(5.dp)
+                            .size(4.dp)
                             .clip(CircleShape)
                             .background(if (hasLessons) fg else Color.Transparent),
                     )
@@ -479,16 +488,16 @@ private fun DayStrip(
 @Composable
 private fun Banner(title: String, lines: List<String>, tint: Color, onClose: () -> Unit) {
     GlassCard(
-        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
         shape = skinShape(22),
         tint = tint,
     ) {
-        Column(Modifier.padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 12.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     title,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     modifier = Modifier.weight(1f).padding(top = 6.dp),
                 )
                 GlassPill("Скрыть", selected = false, onClick = onClose)
@@ -521,17 +530,17 @@ private fun DayPage(
         if (date == today) " · сегодня" else if (date == today.plusDays(1)) " · завтра" else ""
     if (week == null) {
         EmptyState(
-            if (refreshing) "⏳" else "📭",
+            if (refreshing) null else Icons.Outlined.CloudOff,
             title,
-            if (refreshing) "Загружаю расписание…" else "Нет сохранённого расписания на эту неделю. Нажмите ⟳ вверху.",
+            if (refreshing) "Загружаю расписание" else "Расписание этой недели ещё не загружено — обновите его кнопкой вверху",
             updated,
-            action = "＋ Своё дело" to { onAdd(date) },
+            action = "Своё дело" to { onAdd(date) },
         )
         return
     }
     val lessons = week.lessonsOn(date).filter { prefs.shows(it) }
     if (lessons.isEmpty()) {
-        EmptyState("🎉", title, "Пар нет — можно отдохнуть", updated, action = "＋ Своё дело" to { onAdd(date) })
+        EmptyState(Icons.Outlined.EventAvailable, title, "Пар нет", updated, action = "Своё дело" to { onAdd(date) })
         return
     }
     // раз в 30 секунд обновляем «идёт сейчас» и прогресс
@@ -573,30 +582,28 @@ private fun DayPage(
     LazyColumn(
         Modifier.fillMaxSize(),
         state = listState,
-        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 40.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 40.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 8.dp, bottom = 0.dp),
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
             )
         }
         itemsIndexed(rows, key = { i, _ -> "$date-$i" }) { i, row ->
-            // появление карточек по очереди: снизу вверх с лёгкой пружинкой
-            val appear = remember(date) { Animatable(0f) }
+            // одно короткое появление: проявление и подъём на 8dp, небольшая очередь (максимум шесть карточек)
+            val appear = remember(date) { Animatable(if (Edition.lite) 1f else 0f) }
             LaunchedEffect(date) {
-                delay(i * 45L)
-                appear.animateTo(1f, spring(dampingRatio = 0.75f, stiffness = 260f))
+                delay(minOf(i, 6) * 40L)
+                appear.animateTo(1f, tween(300, easing = Ease))
             }
+            val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.toPx() }
             val appearMod = Modifier.graphicsLayer {
-                alpha = appear.value.coerceIn(0f, 1f)
-                translationY = (1f - appear.value) * 80f
-                val sc = 0.94f + 0.06f * appear.value
-                scaleX = sc
-                scaleY = sc
+                alpha = appear.value
+                translationY = (1f - appear.value) * rise
             }
             if (row is Personal.Gap) {
                 val gs = timeKey(row.start)
@@ -630,20 +637,20 @@ private fun DayPage(
             Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val cs = MaterialTheme.colorScheme
                 val red = changedColor()
-                GlassPill("＋ Своё дело", selected = true) { onAdd(date) }
+                GlassPill("Своё дело", selected = true, icon = Icons.Outlined.Add) { onAdd(date) }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassPill("⧉ Текстом", selected = false) {
+                    GlassPill("Текстом", selected = false, icon = Icons.Outlined.ContentCopy) {
                         copyText(ctx, ScheduleText.day(date, lessons, groupName))
                     }
-                    GlassPill("🖼 Картинкой", selected = false) {
+                    GlassPill("Картинкой", selected = false, icon = Icons.Outlined.Image) {
                         val colors = ImageColors(
                             primary = cs.primary.toArgb(), onPrimary = cs.onPrimary.toArgb(),
                             tertiary = cs.tertiary.toArgb(), background = cs.surface.toArgb(),
                             card = cs.surfaceContainerHigh.toArgb(), text = cs.onSurface.toArgb(),
                             muted = cs.onSurfaceVariant.toArgb(), red = red.toArgb(),
                         )
-                        DayImage.share(ctx, DayImage.render(date, lessons, groupName, colors), date)
+                        DayImage.share(ctx, DayImage.render(ctx, date, lessons, groupName, colors), date)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -670,60 +677,46 @@ private fun formatIn(min: Int): String = when {
     else -> "через ${min / 60} ч ${min % 60} мин"
 }
 
-/** Пустой день: большой эмодзи мягко «парит». */
+/** Пустой день: спокойная иконка, заголовок дня и одно действие. */
 @Composable
-private fun EmptyState(emoji: String, title: String, text: String, updated: String, action: Pair<String, () -> Unit>? = null) {
-    val t = if (Edition.lite) 0f else {
-        val inf = rememberInfiniteTransition(label = "float")
-        inf.animateFloat(
-            0f, (2 * Math.PI).toFloat(),
-            infiniteRepeatable(tween(3600, easing = LinearEasing), RepeatMode.Restart), label = "t",
-        ).value
-    }
+private fun EmptyState(icon: ImageVector?, title: String, text: String, updated: String, action: Pair<String, () -> Unit>? = null) {
+    val cs = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
         GlassCard(Modifier.fillMaxWidth(), shape = skinShape(32)) {
             Column(
-                Modifier.fillMaxWidth().padding(vertical = 36.dp, horizontal = 20.dp),
+                Modifier.fillMaxWidth().padding(vertical = 32.dp, horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(emoji, fontSize = 56.sp, modifier = Modifier.graphicsLayer { translationY = sin(t) * 14f })
-                Spacer(Modifier.height(14.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(6.dp))
+                if (icon != null) Icon(icon, contentDescription = null, tint = cs.onSurfaceVariant, modifier = Modifier.size(32.dp))
+                else androidx.compose.material3.CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.height(16.dp))
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
                 action?.let { (label, onClick) ->
-                    Spacer(Modifier.height(14.dp))
-                    GlassPill(label, selected = true, onClick = onClick)
+                    Spacer(Modifier.height(16.dp))
+                    GlassPill(label, selected = true, icon = Icons.Outlined.Add, onClick = onClick)
                 }
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    updated,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Spacer(Modifier.height(16.dp))
+                Text(updated, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
             }
         }
     }
 }
 
-/** Перемена между парами: та же форма и обводка, что у пары; идущая сейчас — светится. */
+/** Перемена между парами: та же форма и обводка, что у пары; идущая сейчас — с тонкой акцентной рамкой. */
 @Composable
 private fun BreakCard(g: Personal.Gap, isNow: Boolean, minutesLeft: Int, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     val shape = skinShape(26)
-    val glow = if (isNow && Edition.lite) 1f else if (isNow) {
-        val inf = rememberInfiniteTransition(label = "breakGlow")
-        inf.animateFloat(0.35f, 1f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "bg").value
-    } else 0f
-    val accent = when (g.kind) {
+    val stripe = when (g.kind) {
         "lunch" -> cs.tertiary
-        "window" -> cs.secondary
-        else -> cs.outline
+        else -> cs.outlineVariant
     }
     val dur = when {
         g.minutes < 60 -> "${g.minutes} мин"
@@ -733,45 +726,52 @@ private fun BreakCard(g: Personal.Gap, isNow: Boolean, minutesLeft: Int, modifie
     GlassCard(
         modifier
             .fillMaxWidth()
-            .then(if (isNow) Modifier.border(2.dp, cs.primary.copy(alpha = glow), shape) else Modifier),
+            .then(if (isNow) Modifier.border(1.dp, cs.primary.copy(alpha = 0.6f), shape) else Modifier),
         shape = shape,
-        tint = if (isNow) cs.primary.copy(alpha = 0.08f) else if (g.kind == "lunch") cs.tertiary.copy(alpha = 0.06f) else null,
     ) {
         CompositionLocalProvider(LocalContentColor provides cs.onSurface) {
             Row(
-                Modifier.padding(horizontal = 16.dp, vertical = 10.dp).height(IntrinsicSize.Min),
+                Modifier.padding(horizontal = 16.dp, vertical = 12.dp).height(IntrinsicSize.Min),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     Modifier
-                        .width(5.dp)
+                        .width(4.dp)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(accent.copy(alpha = 0.55f)),
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(stripe),
                 )
                 Spacer(Modifier.width(12.dp))
-                Text(
-                    when (g.kind) { "lunch" -> "🍽"; "window" -> "🪟"; else -> "☕" },
-                    fontSize = 18.sp,
-                    modifier = Modifier.width(54.dp),
-                )
+                Box(Modifier.width(56.dp)) {
+                    Icon(
+                        when (g.kind) {
+                            "lunch" -> Icons.Outlined.Restaurant
+                            "window" -> Icons.Outlined.HourglassEmpty
+                            else -> Icons.Outlined.LocalCafe
+                        },
+                        contentDescription = null,
+                        tint = cs.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
                 Column(Modifier.weight(1f)) {
                     Text(
                         if (isNow) "${g.title} · сейчас" else g.title,
                         style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         color = if (isNow) cs.primary else cs.onSurface,
                     )
                     Text(
                         "${g.start}–${g.end} · $dur",
                         style = MaterialTheme.typography.bodySmall,
+                        fontFamily = Mono,
                         color = cs.onSurfaceVariant,
                     )
                 }
                 if (isNow) Text(
                     "ещё $minutesLeft мин",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontFamily = Mono,
                     color = cs.primary,
                 )
             }
@@ -813,162 +813,157 @@ private fun LessonCard(
     val alpha = if (inactive || otherSubgroup) 0.5f else 1f
     val stripe = kindColor(l.kind)
     val shape = skinShape(26)
-    val glow = if (isNow && Edition.lite) 1f else if (isNow) {
-        val inf = rememberInfiniteTransition(label = "glow")
-        inf.animateFloat(
-            0.35f, 1f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "g",
-        ).value
-    } else 0f
+    val loc = remember(l.room) { Campus.locate(l.room) }
 
     GlassCard(
         modifier
             .fillMaxWidth()
-            .then(if (isNow) Modifier.border(2.dp, cs.primary.copy(alpha = glow), shape) else Modifier),
+            .then(if (isNow) Modifier.border(1.dp, cs.primary.copy(alpha = 0.6f), shape) else Modifier),
         shape = shape,
         strong = isNow,
-        tint = if (isNow) cs.primary.copy(alpha = 0.10f) else null,
         onClick = onClick,
     ) {
         CompositionLocalProvider(LocalContentColor provides cs.onSurface) {
-            Row(Modifier.padding(16.dp).height(IntrinsicSize.Min)) {
-                Box(
-                    Modifier
-                        .width(5.dp)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(Brush.verticalGradient(listOf(stripe.copy(alpha = alpha), stripe.copy(alpha = alpha * 0.4f)))),
-                )
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.width(54.dp)) {
-                    Text(
-                        l.start,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = contentColor(alpha),
+            Column(Modifier.padding(16.dp)) {
+                Row(Modifier.height(IntrinsicSize.Min)) {
+                    Box(
+                        Modifier
+                            .width(4.dp)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(stripe.copy(alpha = alpha)),
                     )
-                    if (l.end.isNotBlank()) {
-                        Text(l.end, style = MaterialTheme.typography.bodySmall, color = contentColor(alpha * 0.65f))
-                    }
-                }
-                Column(Modifier.weight(1f)) {
-                    if (isNow) {
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.width(56.dp)) {
                         Text(
-                            "● ИДЁТ СЕЙЧАС",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = cs.primary,
+                            l.start,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontFamily = Mono,
+                            fontWeight = FontWeight.Medium,
+                            color = contentColor(alpha),
                         )
-                    } else if (nextIn != null) {
-                        Text(
-                            "СЛЕДУЮЩАЯ · ${nextIn.uppercase()}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = cs.tertiary,
-                        )
-                    }
-                    Text(
-                        l.subject,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        textDecoration = if (inactive) TextDecoration.LineThrough else null,
-                        color = contentColor(alpha),
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                        l.kind?.let { Chip(it, stripe.copy(alpha = 0.16f * alpha + 0.04f), stripe.copy(alpha = alpha)) }
-                        l.subgroup?.let {
-                            Spacer(Modifier.width(6.dp))
-                            SubgroupBadge(it, otherSubgroup)
-                        }
-                        if (hasNote) {
-                            Spacer(Modifier.width(6.dp))
-                            Chip("📎 заметка", cs.secondary.copy(alpha = 0.14f), cs.secondary)
+                        if (l.end.isNotBlank()) {
+                            Text(l.end, style = MaterialTheme.typography.bodySmall, fontFamily = Mono, color = contentColor(alpha * 0.6f))
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
-                    l.room?.let {
-                        InfoRow(
-                            Icons.Filled.Place, "ауд. $it", alpha,
-                            highlight = if (l.roomChanged) red else null,
-                            note = l.oldRoom?.let { o -> "было ${o.substringBefore(" - ")}" },
+                    Column(Modifier.weight(1f)) {
+                        if (isNow) {
+                            Text("Сейчас", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium, color = cs.primary)
+                        } else if (nextIn != null) {
+                            Text("Следующая · $nextIn", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+                        }
+                        Text(
+                            l.subject,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium,
+                            textDecoration = if (inactive) TextDecoration.LineThrough else null,
+                            color = contentColor(alpha),
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                        // где это: корпус и этаж по номеру аудитории → на карту
-                        Campus.locate(it)?.let { loc ->
-                            Text(
-                                "${loc.summary} · на карте ›",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = cs.primary.copy(alpha = alpha),
-                                modifier = Modifier
-                                    .padding(start = 18.dp, bottom = 2.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .clickable(onClick = onWhere)
-                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                        // тип, подгруппа и заметка — одной тихой строкой, без плашек
+                        val meta = listOfNotNull(
+                            l.kind,
+                            l.subgroup?.let { "$it подгр." + if (otherSubgroup) " (не ваша)" else "" },
+                        ).joinToString(" · ")
+                        if (meta.isNotEmpty() || hasNote) Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(top = 2.dp),
+                        ) {
+                            if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodySmall, color = contentColor(alpha * 0.6f))
+                            if (hasNote) {
+                                if (meta.isNotEmpty()) Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    Icons.Outlined.AttachFile,
+                                    contentDescription = "Есть заметка",
+                                    tint = contentColor(alpha * 0.6f),
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        // у идущей пары аудитория вынесена ниже табличкой, у остальных — строкой
+                        if (!isNow) l.room?.let {
+                            InfoRow(
+                                Icons.Outlined.Place, it, alpha,
+                                mono = true,
+                                highlight = if (l.roomChanged) red else null,
+                                note = l.oldRoom?.let { o -> "было ${o.substringBefore(" - ")}" },
+                                trailing = loc?.summary,
+                                onTrailing = onWhere,
                             )
                         }
+                        l.teacher?.let {
+                            InfoRow(
+                                Icons.Outlined.Person, it, alpha,
+                                highlight = if (l.teacherChanged) red else null,
+                                note = l.oldTeacher?.let { o -> "вместо $o" },
+                            )
+                        }
+                        val flags = buildList {
+                            if (l.cancelled) add("Пара отменена")
+                            if (l.moved) add(l.movedTo?.let { "Перенесена на $it" } ?: "Пара перенесена")
+                            l.movedFrom?.let { add("Перенесено с $it") }
+                        }
+                        if (flags.isNotEmpty()) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                flags.joinToString(" · "),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Medium,
+                                color = red,
+                            )
+                        }
+                        val shown = l.roomChanged || l.teacherChanged || l.movedFrom != null
+                        val otherLines = l.changeLines.filterNot {
+                            it.startsWith("Аудитория") || it.startsWith("Преподаватель") || it.startsWith("Перенесено")
+                        }
+                        otherLines.firstOrNull()?.let {
+                            Text(
+                                it + if (otherLines.size > 1) " (ещё ${otherLines.size - 1})" else "",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = red,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        if (l.changed && !shown && otherLines.isEmpty()) {
+                            Text("Есть изменения — нажмите, чтобы посмотреть", style = MaterialTheme.typography.labelMedium, color = red)
+                        }
+                        if (homework.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(cs.onSurface.copy(alpha = 0.05f))
+                                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                            ) {
+                                Icon(
+                                    Icons.Outlined.EditNote,
+                                    contentDescription = "Домашнее задание",
+                                    tint = cs.tertiary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    homework.joinToString(" · ") { it.text },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = cs.onSurface,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
                     }
-                    l.teacher?.let {
-                        InfoRow(
-                            Icons.Filled.Person, it, alpha,
-                            highlight = if (l.teacherChanged) red else null,
-                            note = l.oldTeacher?.let { o -> "вместо $o" },
-                        )
-                    }
-                    val flags = buildList {
-                        if (l.cancelled) add("Пара отменена")
-                        if (l.moved) add(l.movedTo?.let { "Перенесена на $it" } ?: "Пара перенесена")
-                        l.movedFrom?.let { add("Перенесено с $it") }
-                    }
-                    if (flags.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            flags.joinToString(" · "),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = red,
-                        )
-                    }
-                    val shown = l.roomChanged || l.teacherChanged || l.movedFrom != null
-                    val otherLines = l.changeLines.filterNot {
-                        it.startsWith("Аудитория") || it.startsWith("Преподаватель") || it.startsWith("Перенесено")
-                    }
-                    otherLines.firstOrNull()?.let {
-                        Text(
-                            it + if (otherLines.size > 1) " (ещё ${otherLines.size - 1})" else "",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = red,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    if (l.changed && !shown && otherLines.isEmpty()) {
-                        Text("Есть изменения — нажмите, чтобы посмотреть", style = MaterialTheme.typography.labelMedium, color = red)
-                    }
-                    if (homework.isNotEmpty()) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            "📝 ДЗ: " + homework.joinToString(" · ") { it.text },
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Medium,
-                            color = cs.onTertiaryContainer,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .clip(skinShape(12))
-                                .background(cs.tertiaryContainer.copy(alpha = 0.85f))
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                        )
-                    }
-                    if (isNow) {
-                        Spacer(Modifier.height(10.dp))
-                        ProgressBar(progress)
-                        Text(
-                            "до конца пары $minutesLeft мин",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = cs.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
+                }
+                if (isNow) {
+                    l.room?.let { RoomPlate(it, loc?.summary, l.roomChanged, l.oldRoom, onWhere) }
+                    Spacer(Modifier.height(12.dp))
+                    ProgressBar(progress)
+                    Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                        Text("до конца пары", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, modifier = Modifier.weight(1f))
+                        Text("$minutesLeft мин", style = MaterialTheme.typography.labelMedium, fontFamily = Mono, color = cs.onSurface)
                     }
                 }
             }
@@ -976,50 +971,82 @@ private fun LessonCard(
     }
 }
 
+/**
+ * Табличка на двери: номер аудитории идущей пары крупно моноширинным шрифтом,
+ * рядом корпус и этаж. Главный момент экрана — всё остальное вокруг тихое.
+ */
+@Composable
+private fun RoomPlate(room: String, where: String?, changed: Boolean, oldRoom: String?, onWhere: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val number = room.substringBefore(" - ").trim()
+    Row(
+        Modifier
+            .padding(top = 12.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(cs.surfaceContainerHighest)
+            .border(1.dp, cs.onSurface.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+            .clickable(enabled = where != null, onClick = onWhere)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Аудитория", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+            Text(
+                number,
+                fontFamily = Mono,
+                fontWeight = FontWeight.Medium,
+                fontSize = 32.sp,
+                lineHeight = 36.sp,
+                color = if (changed) changedColor() else cs.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (changed && oldRoom != null) {
+                Text("было ${oldRoom.substringBefore(" - ")}", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+            }
+        }
+        if (where != null) Column(horizontalAlignment = Alignment.End) {
+            Text(where, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            Text("на карте", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium, color = cs.primary)
+        }
+    }
+}
+
 @Composable
 private fun ProgressBar(progress: Float) {
     val cs = MaterialTheme.colorScheme
-    val p by animateFloatAsState(progress.coerceIn(0f, 1f), tween(800), label = "progress")
+    val p by animateFloatAsState(progress.coerceIn(0f, 1f), tween(600, easing = Ease), label = "progress")
     Box(
         Modifier
             .fillMaxWidth()
-            .height(7.dp)
-            .clip(RoundedCornerShape(50))
-            .background(cs.onSurface.copy(alpha = 0.10f)),
+            .height(4.dp)
+            .clip(RoundedCornerShape(2.dp))
+            .background(cs.onSurface.copy(alpha = 0.08f)),
     ) {
         Box(
             Modifier
                 .fillMaxWidth(p)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(50))
-                .background(Brush.horizontalGradient(listOf(cs.primary, cs.tertiary))),
+                .clip(RoundedCornerShape(2.dp))
+                .background(cs.primary),
         )
     }
 }
 
-@Composable
-private fun Chip(text: String, bg: Color, fg: Color) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = fg,
-        maxLines = 1,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(bg)
-            .padding(horizontal = 10.dp, vertical = 3.dp),
-    )
-}
-
-/** Метка «1 подгр.»: своя подгруппа — цветная, чужая — серая. */
+/** Метка «1 подгр.»: тихий текст, своя подгруппа — основным цветом, чужая — приглушённым. */
 @Composable
 fun SubgroupBadge(n: Int, other: Boolean) {
     val cs = MaterialTheme.colorScheme
-    Chip(
+    Text(
         "$n подгр.",
-        if (other) cs.onSurface.copy(alpha = 0.08f) else cs.secondaryContainer,
-        if (other) cs.onSurfaceVariant else cs.onSecondaryContainer,
+        style = MaterialTheme.typography.labelMedium,
+        color = if (other) cs.onSurfaceVariant.copy(alpha = 0.7f) else cs.onSurfaceVariant,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .border(1.dp, cs.onSurface.copy(alpha = 0.1f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
 
@@ -1030,25 +1057,44 @@ private fun InfoRow(
     alpha: Float,
     highlight: Color? = null,
     note: String? = null,
+    mono: Boolean = false,
+    trailing: String? = null,
+    onTrailing: () -> Unit = {},
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = highlight ?: contentColor(alpha * 0.7f))
-        Spacer(Modifier.width(6.dp))
+        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = highlight ?: contentColor(alpha * 0.6f))
+        Spacer(Modifier.width(8.dp))
         Text(
             text,
             style = MaterialTheme.typography.bodyMedium,
+            fontFamily = if (mono) Mono else null,
             color = highlight?.copy(alpha = alpha) ?: contentColor(alpha * 0.9f),
-            fontWeight = if (highlight != null) FontWeight.Bold else null,
+            fontWeight = if (highlight != null) FontWeight.Medium else null,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
         if (note != null) {
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             Text(
                 note,
                 style = MaterialTheme.typography.bodySmall,
                 color = contentColor(alpha * 0.6f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (trailing != null) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                trailing,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = alpha),
+                maxLines = 1,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .clickable(onClick = onTrailing)
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
             )
         }
     }

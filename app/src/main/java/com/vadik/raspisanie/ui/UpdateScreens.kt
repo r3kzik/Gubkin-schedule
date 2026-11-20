@@ -1,5 +1,8 @@
 package com.vadik.raspisanie.ui
 
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.GppBad
+import androidx.compose.material.icons.Icons
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -66,7 +69,7 @@ fun UpdateBanner(state: UiState, vm: MainViewModel) {
     ) {
         val cs = MaterialTheme.colorScheme
         GlassCard(
-            Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp),
             shape = skinShape(22),
             tint = cs.primary.copy(alpha = 0.16f),
         ) {
@@ -120,7 +123,7 @@ fun UpdateDialog(u: UpdateState, vm: MainViewModel) {
                     }
                 }
                 if (u.downloading) {
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(16.dp))
                     if (u.progress >= 0f) {
                         LinearProgressIndicator(progress = { u.progress }, modifier = Modifier.fillMaxWidth())
                         Text(
@@ -153,7 +156,7 @@ fun UpdateDialog(u: UpdateState, vm: MainViewModel) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Не устанавливается? Скачайте вручную с GitHub ›",
+                    "Не устанавливается? Скачайте вручную с GitHub",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
@@ -252,16 +255,16 @@ fun TamperScreen() {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
-                Modifier.size(72.dp).clip(RoundedCornerShape(22.dp))
-                    .background(Brush.linearGradient(listOf(cs.error, cs.tertiary))),
+                Modifier.size(64.dp).clip(RoundedCornerShape(16.dp))
+                    .background(cs.error.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("!", color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Black)
+                Icon(Icons.Outlined.GppBad, contentDescription = null, tint = cs.error, modifier = Modifier.size(28.dp))
             }
             Text(
                 "Неоригинальная копия MyGub",
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
                 color = cs.onBackground,
             )
@@ -308,12 +311,12 @@ fun SlowSiteNote(active: Boolean, modifier: Modifier = Modifier) {
     ) {
         val cs = MaterialTheme.colorScheme
         GlassCard(
-            Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp),
             shape = skinShape(22),
             tint = cs.secondary.copy(alpha = 0.14f),
         ) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.size(12.dp))
                 Column {
                     Text("Ждём ответа от сайта вуза…", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)

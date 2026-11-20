@@ -13,7 +13,7 @@ object Edition {
         private set
 
     /** Стили без полупрозрачного стекла — только они доступны в Lite. */
-    val LITE_STYLES = setOf("material", "ios", "amoled", "paper", "catppuccin", "nord", "mono")
+    val LITE_STYLES = setOf("mygub", "material", "ios", "amoled", "paper", "catppuccin", "nord", "mono")
 
     /** true в MyGub Beta — только там есть вкладка «Игры». */
     @Volatile

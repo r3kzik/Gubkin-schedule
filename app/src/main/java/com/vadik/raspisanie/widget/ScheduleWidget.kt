@@ -75,7 +75,7 @@ class ScheduleWidget : AppWidgetProvider() {
 
             when {
                 !day.known -> showEmpty(views, "Нет данных — откройте приложение, чтобы загрузить")
-                day.lessons.isEmpty() -> showEmpty(views, "Пар нет 🎉")
+                day.lessons.isEmpty() -> showEmpty(views, "Пар нет")
                 else -> {
                     views.setViewVisibility(R.id.widget_empty, View.GONE)
                     val accent = c.accent

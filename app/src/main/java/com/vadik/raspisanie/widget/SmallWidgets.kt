@@ -63,7 +63,7 @@ class StripWidget : AppWidgetProvider() {
             val n = WidgetKit.next(c)
             val l = n.lesson
             if (l == null) {
-                v.setTextViewText(R.id.w_time, "📅")
+                v.setTextViewText(R.id.w_time, "—")
                 v.setTextViewText(R.id.w_subject, n.empty ?: "")
                 v.setTextViewText(R.id.w_place, n.label.lowercase().replaceFirstChar { it.uppercase() })
             } else {
@@ -124,7 +124,7 @@ class CompactDayWidget : AppWidgetProvider() {
                     v.setViewVisibility(R.id.widget_empty, View.VISIBLE)
                 }
                 list.isEmpty() -> {
-                    v.setTextViewText(R.id.widget_empty, "Пар нет 🎉")
+                    v.setTextViewText(R.id.widget_empty, "Пар нет")
                     v.setViewVisibility(R.id.widget_empty, View.VISIBLE)
                 }
                 else -> {

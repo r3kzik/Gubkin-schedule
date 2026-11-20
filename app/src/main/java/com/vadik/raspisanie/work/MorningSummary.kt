@@ -78,7 +78,7 @@ object MorningSummary {
         val settings = repo.settings() ?: return false
         val today = LocalDate.now()
         val summary = Morning.build(repo.cachedWeek(settings.groupId, today), repo.prefs(), repo.homework(), today)
-            ?: if (force) Morning.Summary("Сегодня пар нет 🎉", listOf("Так будет выглядеть утренняя сводка")) else return false
+            ?: if (force) Morning.Summary("Сегодня пар нет", listOf("Так будет выглядеть утренняя сводка")) else return false
         ensureChannel(ctx)
         val open = PendingIntent.getActivity(
             ctx, 4,

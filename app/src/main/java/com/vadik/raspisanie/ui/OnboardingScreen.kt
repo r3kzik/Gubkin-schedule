@@ -1,5 +1,10 @@
 package com.vadik.raspisanie.ui
 
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.EnterTransition
@@ -83,7 +88,7 @@ fun OnboardingScreen(ob: OnboardingState, vm: MainViewModel) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         // ---------------- шапка: назад + точки прогресса
         Row(
-            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 14.dp),
+            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(44.dp)) {
@@ -121,11 +126,11 @@ fun OnboardingScreen(ob: OnboardingState, vm: MainViewModel) {
 @Composable
 private fun ProgressDot(active: Boolean, done: Boolean) {
     val cs = MaterialTheme.colorScheme
-    val w by animateDpAsState(if (active) 26.dp else 8.dp, spring(dampingRatio = 0.7f), label = "dotW")
+    val w by animateDpAsState(if (active) 24.dp else 8.dp, tween(220, easing = Ease), label = "dotW")
     val c by animateColorAsState(
         if (active || done) cs.primary else cs.onSurface.copy(alpha = 0.2f), tween(250), label = "dotC",
     )
-    Box(Modifier.padding(horizontal = 3.dp).width(w).height(8.dp).clip(CircleShape).background(c))
+    Box(Modifier.padding(horizontal = 4.dp).width(w).height(8.dp).clip(CircleShape).background(c))
 }
 
 /** Большая кнопка с градиентом. */
@@ -139,18 +144,18 @@ fun PrimaryButton(text: String, enabled: Boolean = true, modifier: Modifier = Mo
             .height(58.dp)
             .graphicsLayer { alpha = btnAlpha }
             .clip(RoundedCornerShape(50))
-            .background(Brush.horizontalGradient(listOf(cs.primary, cs.tertiary)))
+            .background(cs.primary)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = cs.onPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(text, color = cs.onPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
 private fun StepTitle(title: String, subtitle: String) {
-    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 14.dp)) {
-        Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Medium)
         Spacer(Modifier.height(6.dp))
         Text(subtitle, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -162,14 +167,8 @@ private fun StepTitle(title: String, subtitle: String) {
 private fun WelcomeStep(onStart: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val appear = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { appear.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow)) }
-    val t = if (Edition.lite) 0f else {
-        val inf = rememberInfiniteTransition(label = "float")
-        inf.animateFloat(
-            0f, (2 * Math.PI).toFloat(),
-            infiniteRepeatable(tween(4000, easing = LinearEasing), RepeatMode.Restart), label = "t",
-        ).value
-    }
+    LaunchedEffect(Unit) { appear.animateTo(1f, tween(400, easing = Ease)) }
+    val t = 0f
     Column(
         Modifier.fillMaxSize().padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -179,15 +178,13 @@ private fun WelcomeStep(onStart: () -> Unit) {
         Box(
             Modifier
                 .graphicsLayer {
-                    scaleX = 0.5f + 0.5f * appear.value
-                    scaleY = 0.5f + 0.5f * appear.value
                     alpha = appear.value.coerceIn(0f, 1f)
-                    translationY = sin(t) * 10f
+                    translationY = (1f - appear.value) * 24f + sin(t) * 0f
                     rotationZ = sin(t) * 3f
                 }
                 .size(120.dp)
                 .clip(RoundedCornerShape(34.dp))
-                .background(Brush.linearGradient(listOf(cs.primary, cs.tertiary))),
+                .background(cs.primary),
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)).background(Color.White), contentAlignment = Alignment.Center) {
@@ -196,7 +193,7 @@ private fun WelcomeStep(onStart: () -> Unit) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             repeat(3) { c ->
                                 Box(
-                                    Modifier.size(11.dp).clip(RoundedCornerShape(3.dp))
+                                    Modifier.size(12.dp).clip(RoundedCornerShape(3.dp))
                                         .background(if (r == 1 && c == 2) cs.primary else Color(0x332B3445)),
                                 )
                             }
@@ -206,25 +203,25 @@ private fun WelcomeStep(onStart: () -> Unit) {
             }
         }
         Spacer(Modifier.height(32.dp))
-        Text("Привет! 👋", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(10.dp))
+        Text("MyGub", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(8.dp))
         Text(
-            "Это MyGub — расписание РГУ нефти и газа им. Губкина. Давай за минуту настроим его под тебя.",
+            "Расписание твоей группы в Губкинском. Настроим за минуту: факультет, группа, подгруппа",
             style = MaterialTheme.typography.bodyLarge,
             color = cs.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(24.dp))
         GlassCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Feature("📅", "Пары, аудитории и замены — как на сайте, но быстрее")
-                Feature("🔔", "Напоминание перед парой и уведомления об изменениях")
-                Feature("📝", "Домашние задания со сроками по каждому предмету")
-                Feature("🎨", "Стили оформления, цвета и виджет на рабочий стол")
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Feature(Icons.Outlined.CalendarMonth, "Пары, аудитории и замены — как на сайте, но быстрее")
+                Feature(Icons.Outlined.Notifications, "Напоминание перед парой и уведомления об изменениях")
+                Feature(Icons.Outlined.EditNote, "Домашние задания со сроками по каждому предмету")
+                Feature(Icons.Outlined.Palette, "Стили оформления, цвета и виджет на рабочий стол")
             }
         }
         Spacer(Modifier.weight(1f))
-        PrimaryButton("Начать", modifier = Modifier.padding(bottom = 10.dp), onClick = onStart)
+        PrimaryButton("Начать", modifier = Modifier.padding(bottom = 12.dp), onClick = onStart)
         Text(
             "Автор: $AUTHOR_TG",
             style = MaterialTheme.typography.labelMedium,
@@ -235,9 +232,9 @@ private fun WelcomeStep(onStart: () -> Unit) {
 }
 
 @Composable
-private fun Feature(emoji: String, text: String) {
+private fun Feature(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(emoji, fontSize = 22.sp)
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }
@@ -258,7 +255,7 @@ private fun FacultyStep(ob: OnboardingState, vm: MainViewModel) {
                 val list = ob.faculties.filter { it.name.contains(query.trim(), ignoreCase = true) }
                 LazyColumn(
                     Modifier.fillMaxSize().fadeEdges(40f, 70f),
-                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 32.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(list, key = { it.id }) { f ->
@@ -272,7 +269,7 @@ private fun FacultyStep(ob: OnboardingState, vm: MainViewModel) {
                                 f.name,
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
-                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                             )
                         }
                     }
@@ -301,7 +298,7 @@ private fun GroupStep(ob: OnboardingState, vm: MainViewModel) {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(140.dp),
                     modifier = Modifier.fillMaxSize().fadeEdges(40f, 70f),
-                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 32.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -316,7 +313,7 @@ private fun GroupStep(ob: OnboardingState, vm: MainViewModel) {
                                 g.code,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
                             )
                         }
                     }
@@ -335,7 +332,7 @@ private fun SubgroupStep(ob: OnboardingState, vm: MainViewModel) {
             "Подгруппа",
             "Лабораторные часто идут по подгруппам. Не знаешь свою — выбери «Вся группа», поменять можно в настройках.",
         )
-        Column(Modifier.padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(
                 Triple(0, "Вся группа", "Показывать пары всех подгрупп"),
                 Triple(1, "1 подгруппа", "Пары 2-й подгруппы будут скрыты"),
@@ -365,7 +362,7 @@ private fun SubgroupOption(title: String, subtitle: String, selected: Boolean, o
     val ring by animateColorAsState(if (selected) cs.primary else cs.outline, tween(200), label = "ring")
     val scale by animateFloatAsState(
         if (selected) 1f else 0f,
-        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        tween(180, easing = Ease),
         label = "check",
     )
     GlassCard(
@@ -373,7 +370,7 @@ private fun SubgroupOption(title: String, subtitle: String, selected: Boolean, o
         tint = if (selected) cs.primary.copy(alpha = 0.14f) else null,
         onClick = onClick,
     ) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
@@ -390,7 +387,7 @@ private fun SubgroupOption(title: String, subtitle: String, selected: Boolean, o
                         .background(cs.primary),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Filled.Check, null, tint = cs.onPrimary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Check, null, tint = cs.onPrimary, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -408,7 +405,7 @@ private fun SearchField(value: String, label: String, onChange: (String) -> Unit
         singleLine = true,
         shape = skinShape(22),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
     )
 }
 
@@ -432,11 +429,11 @@ private fun ErrorBox(text: String, onRetry: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("😕", fontSize = 44.sp)
+        Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
         Spacer(Modifier.height(8.dp))
         Text(text, textAlign = TextAlign.Center)
         Text(
-            "Проверьте интернет — данные берутся с сайта вуза.",
+            "Проверьте интернет — данные берутся с сайта вуза",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

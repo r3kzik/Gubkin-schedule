@@ -57,7 +57,7 @@ class Storage(private val dir: File) {
             widgetTheme = o["widgetTheme"].str() ?: d.widgetTheme,
             accent = o["accent"].str() ?: d.accent,
             animatedBackground = o["anim"]?.let { it.truthy() } ?: d.animatedBackground,
-            style = o["style"].str() ?: d.style,
+            style = o["style3"].str() ?: d.style,
             cornerPercent = o["corner"].int()?.coerceIn(50, 150) ?: d.cornerPercent,
             glassPercent = o["glassPct"].int()?.coerceIn(50, 150) ?: d.glassPercent,
             iconFollowsAccent = o["iconAccent"]?.let { it.truthy() } ?: d.iconFollowsAccent,
@@ -88,7 +88,7 @@ class Storage(private val dir: File) {
             put("widgetTheme", p.widgetTheme)
             put("accent", p.accent)
             put("anim", p.animatedBackground)
-            put("style", p.style)
+            put("style3", p.style)
             put("corner", p.cornerPercent)
             put("glassPct", p.glassPercent)
             put("iconAccent", p.iconFollowsAccent)

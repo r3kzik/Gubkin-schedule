@@ -66,15 +66,15 @@ fun LessonScreen(detail: LessonDetail, state: UiState, vm: MainViewModel, onBack
                 .fillMaxSize()
                 .fadeEdges(40f, 70f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp)
-                .padding(top = 14.dp)
+                .padding(horizontal = 16.dp)
+                .padding(top = 16.dp)
                 .navigationBarsPadding()
                 .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // ---------------- заголовок
             DetailCard {
-                Text(l.subject, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(l.subject, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Medium)
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                     l.kind?.let {
                         Text(
@@ -101,7 +101,7 @@ fun LessonScreen(detail: LessonDetail, state: UiState, vm: MainViewModel, onBack
                             if (l.moved) (l.movedTo?.let { "Перенесена на $it" } ?: "Пара перенесена") else null,
                             l.movedFrom?.let { "Перенесено с $it" },
                         ).joinToString(" · "),
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         color = red,
                     )
                 }
@@ -123,7 +123,7 @@ fun LessonScreen(detail: LessonDetail, state: UiState, vm: MainViewModel, onBack
                 )
                 Campus.locate(l.room)?.let { loc ->
                     Text(
-                        "📍 ${loc.summary}" + (loc.note?.let { "\n$it" } ?: ""),
+                        loc.summary + (loc.note?.let { "\n$it" } ?: ""),
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
@@ -160,7 +160,7 @@ fun LessonScreen(detail: LessonDetail, state: UiState, vm: MainViewModel, onBack
 
             // ---------------- изменения
             DetailCard {
-                Text("Изменения", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Изменения", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(8.dp))
                 if (l.changeLines.isNotEmpty()) {
                     SmallCaption("По данным сайта")
@@ -192,7 +192,7 @@ fun LessonScreen(detail: LessonDetail, state: UiState, vm: MainViewModel, onBack
                     Text(
                         "Домашнее задание",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         modifier = Modifier.weight(1f),
                     )
                     GlassPill("+ Добавить", selected = true) { vm.openHomeworkEditor(l.subject) }
@@ -251,16 +251,16 @@ fun LessonScreen(detail: LessonDetail, state: UiState, vm: MainViewModel, onBack
 @Composable
 private fun DetailCard(content: @Composable ColumnScope.() -> Unit) {
     GlassCard(Modifier.fillMaxWidth(), shape = skinShape(28)) {
-        Column(Modifier.fillMaxWidth().padding(18.dp), content = content)
+        Column(Modifier.fillMaxWidth().padding(20.dp), content = content)
     }
 }
 
 @Composable
 private fun SmallCaption(text: String) {
     Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Bold,
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Medium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(bottom = 4.dp),
     )
@@ -278,7 +278,7 @@ private fun InfoLine(label: String, value: String, highlight: Color? = null, was
             value,
             style = MaterialTheme.typography.bodyLarge,
             color = highlight ?: MaterialTheme.colorScheme.onSurface,
-            fontWeight = if (highlight != null) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = if (highlight != null) FontWeight.Medium else FontWeight.Medium,
         )
         if (was != null) {
             Text(
@@ -293,11 +293,11 @@ private fun InfoLine(label: String, value: String, highlight: Color? = null, was
 
 @Composable
 private fun Bullet(text: String, dot: Color) {
-    Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
+    Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
         androidx.compose.foundation.layout.Box(
             Modifier
-                .padding(top = 7.dp)
-                .size(7.dp)
+                .padding(top = 8.dp)
+                .size(8.dp)
                 .clip(CircleShape)
                 .background(dot),
         )
