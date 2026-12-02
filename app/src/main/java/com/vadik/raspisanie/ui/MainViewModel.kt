@@ -112,6 +112,8 @@ data class TeachersState(
     val selected: Teacher? = null,
     val monday: LocalDate = Repository.mondayOf(LocalDate.now()),
     val week: TeacherWeek? = null,
+    /** Текущая неделя преподавателя: по ней видно, на паре ли он сейчас, даже когда листаешь другие недели. */
+    val nowWeek: TeacherWeek? = null,
     val loadingWeek: Boolean = false,
     val error: String? = null,
 )
@@ -637,7 +639,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setTeacherQuery(q: String) = updTeachers { it.copy(query = q) }
 
     fun openTeacher(t: Teacher) {
-        updTeachers { it.copy(selected = t, week = null, error = null, monday = Repository.mondayOf(LocalDate.now())) }
+        updTeachers { it.copy(selected = t, week = null, nowWeek = null, error = null, monday = Repository.mondayOf(LocalDate.now())) }
         loadTeacherWeek()
     }
 
@@ -689,7 +691,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val w = withContext(Dispatchers.IO) { repo.teacherWeek(t, monday, s) }
                 updTeachers {
                     if (it.selected?.id != t.id || it.monday != monday) it.copy(loadingWeek = false)
-                    else it.copy(week = w, loadingWeek = false)
+                    else it.copy(
+                        week = w,
+                        nowWeek = if (monday == Repository.mondayOf(LocalDate.now())) w else it.nowWeek,
+                        loadingWeek = false,
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e

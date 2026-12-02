@@ -74,11 +74,11 @@ jobs:
           tag_name: beta-${{ github.run_number }}
           name: MyGub Beta 2.6.${{ github.run_number }}
           body: |
-            Тестовая версия MyGub 2.6: новый стиль «MyGub» по умолчанию — спокойный графит, хвойный акцент, время и аудитории моноширинным JetBrains Mono, табличка аудитории у идущей пары, без мигания и пружинок.
+            Тестовая версия MyGub 2.6. Новое: в расписании преподавателя видно, на паре ли он прямо сейчас — аудитория, до скольки и сколько осталось, а если свободен — когда и где следующая пара. Текущая пара в списке подсвечена. Статус обновляется сам, даже если листать другие недели.
 
             Ставится рядом с основным приложением (отдельная иконка MyGub Beta) и может содержать ошибки. Скачайте **mygub-beta.apk** ниже — дальше приложение обновляется само: Настройки → Обновления.
 
-            Редизайн сделан по методике unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. Шрифт JetBrains Mono — SIL Open Font License 1.1.
+            Оформление: стиль «MyGub» по методике unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. Шрифт JetBrains Mono — SIL Open Font License 1.1.
           files: mygub-beta.apk
           prerelease: true
           make_latest: false

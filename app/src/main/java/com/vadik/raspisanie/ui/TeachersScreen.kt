@@ -1,5 +1,9 @@
 package com.vadik.raspisanie.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.border
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -176,20 +180,119 @@ private fun TeacherRow(t: Teacher, onClick: () -> Unit) {
 
 // ---------------------------------------------------------------- расписание преподавателя
 
-/** Где преподаватель сейчас или будет дальше (только для текущей недели). */
-private fun statusLine(w: TeacherWeek): String? {
-    val today = LocalDate.now()
+/** Что преподаватель делает в эту минуту. */
+private sealed interface TeacherNow {
+    /** Идёт пара: [left] минут до конца, [progress] — доля прошедшего времени. */
+    data class Busy(val lesson: TeacherLesson, val left: Int, val progress: Float) : TeacherNow
+    /** Пар сейчас нет; [next] — ближайшая пара (сегодня или позже), [inMin] — через сколько минут, если сегодня. */
+    data class Free(val next: TeacherLesson?, val inMin: Int?, val doneToday: Boolean) : TeacherNow
+}
+
+private fun active(w: TeacherWeek) = w.lessons.filter { !it.cancelled && !it.replaced && !it.moved }
+
+private fun endKey(l: TeacherLesson) = timeKey(l.end.ifBlank { l.start }).let { if (it <= timeKey(l.start)) timeKey(l.start) + 90 else it }
+
+/** Идёт ли эта пара прямо сейчас. */
+private fun isRunning(l: TeacherLesson, date: LocalDate, now: Int) =
+    !l.cancelled && !l.replaced && !l.moved && l.date == date && now >= timeKey(l.start) && now < endKey(l)
+
+private fun teacherNow(w: TeacherWeek, today: LocalDate, now: Int): TeacherNow? {
     if (today < w.monday || today > w.monday.plusDays(6)) return null
-    val now = LocalTime.now().let { it.hour * 60 + it.minute }
-    val active = w.lessons.filter { !it.cancelled && !it.replaced && !it.moved }
-    fun room(l: TeacherLesson) = l.room?.let { if (it.first().isDigit()) "ауд. $it" else it } ?: "аудитория не указана"
-    active.filter { it.date == today }.firstOrNull { now in timeKey(it.start) until timeKey(it.end.ifBlank { it.start }) }
-        ?.let { return "Сейчас: ${room(it)} · до ${it.end} · ${it.subject}" }
-    active.filter { it.date == today && timeKey(it.start) > now }.minByOrNull { timeKey(it.start) }
-        ?.let { return "Сегодня в ${it.start}: ${room(it)}" }
-    active.filter { it.date > today }.minWithOrNull(compareBy({ it.date }, { timeKey(it.start) }))
-        ?.let { return "Ближайшая пара: ${DAY_SHORT[it.date.dayOfWeek.value - 1]}, ${it.start} · ${room(it)}" }
-    return if (active.any { it.date == today }) "Сегодня пары уже закончились" else "На этой неделе пар больше нет"
+    val list = active(w)
+    list.firstOrNull { isRunning(it, today, now) }?.let { l ->
+        val start = timeKey(l.start)
+        val end = endKey(l)
+        return TeacherNow.Busy(l, end - now, (now - start).toFloat() / (end - start))
+    }
+    val laterToday = list.filter { it.date == today && timeKey(it.start) > now }.minByOrNull { timeKey(it.start) }
+    if (laterToday != null) return TeacherNow.Free(laterToday, timeKey(laterToday.start) - now, false)
+    val later = list.filter { it.date > today }.minWithOrNull(compareBy({ it.date }, { timeKey(it.start) }))
+    return TeacherNow.Free(later, null, list.any { it.date == today })
+}
+
+private fun roomText(l: TeacherLesson) = l.room?.let { if (it.first().isDigit()) "ауд. $it" else it } ?: "аудитория не указана"
+
+private fun minutesText(m: Int) = when {
+    m < 60 -> "$m мин"
+    m % 60 == 0 -> "${m / 60} ч"
+    else -> "${m / 60} ч ${m % 60} мин"
+}
+
+/** Блок «Сейчас на паре / Сейчас свободен» в карточке преподавателя. */
+@Composable
+private fun NowStatus(st: TeacherNow, partial: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    val busy = st is TeacherNow.Busy
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(cs.surfaceContainerHighest)
+            .border(1.dp, if (busy) cs.primary.copy(alpha = 0.5f) else cs.onSurface.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .then(
+                        if (busy) Modifier.background(cs.primary)
+                        else Modifier.border(1.5.dp, cs.onSurfaceVariant, CircleShape),
+                    ),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                if (busy) "Сейчас на паре" else "Сейчас пар нет",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Medium,
+                color = if (busy) cs.primary else cs.onSurface,
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        when (st) {
+            is TeacherNow.Busy -> {
+                val l = st.lesson
+                Text(
+                    "${roomText(l)} · до ${l.end}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontFamily = Mono,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    listOfNotNull(l.subject, l.groups.ifBlank { null }).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                    maxLines = 2,
+                )
+                Spacer(Modifier.height(8.dp))
+                ProgressBar(st.progress)
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                    Text("до конца пары", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text(minutesText(st.left), style = MaterialTheme.typography.labelMedium, fontFamily = Mono)
+                }
+            }
+            is TeacherNow.Free -> {
+                val n = st.next
+                val text = when {
+                    n != null && st.inMin != null -> "Следующая пара в ${n.start} — через ${minutesText(st.inMin)}, ${roomText(n)}"
+                    n != null -> (if (st.doneToday) "Сегодня пары закончились. " else "Сегодня пар нет. ") +
+                        "Ближайшая: ${DAY_SHORT[n.date.dayOfWeek.value - 1].lowercase()}, ${n.start}, ${roomText(n)}"
+                    st.doneToday -> "Сегодня пары закончились, на этой неделе больше нет"
+                    else -> "На этой неделе пар больше нет"
+                }
+                Text(text, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+            }
+        }
+        if (partial) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Видны только пары вашей группы — у преподавателя могут быть и другие",
+                style = MaterialTheme.typography.labelSmall,
+                color = cs.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable
@@ -200,6 +303,18 @@ private fun TeacherDetail(ts: TeachersState, vm: MainViewModel) {
     val w = ts.week
     val thisWeek = ts.monday == com.vadik.raspisanie.data.Repository.mondayOf(LocalDate.now())
     val listState = rememberLazyListState()
+    // «часы» экрана: раз в 20 секунд пересчитываем, идёт ли сейчас пара
+    var clock by remember { mutableStateOf(java.time.LocalDateTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(20_000)
+            clock = java.time.LocalDateTime.now()
+        }
+    }
+    val today = clock.toLocalDate()
+    val nowMin = clock.hour * 60 + clock.minute
+    val nowSrc = ts.nowWeek ?: w?.takeIf { thisWeek }
+    val nowState = nowSrc?.let { teacherNow(it, today, nowMin) }
     // на текущей неделе сразу прокручиваем к сегодняшнему дню (или ближайшему следующему с парами)
     LaunchedEffect(w) {
         if (w == null || !thisWeek) return@LaunchedEffect
@@ -229,9 +344,12 @@ private fun TeacherDetail(ts: TeachersState, vm: MainViewModel) {
                         t.department?.let {
                             Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                         }
-                        w?.let(::statusLine)?.let {
-                            Spacer(Modifier.height(10.dp))
-                            Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = cs.primary)
+                        if (nowState != null) {
+                            Spacer(Modifier.height(12.dp))
+                            NowStatus(nowState, partial = nowSrc?.full == false)
+                        } else if (ts.loadingWeek && ts.nowWeek == null) {
+                            Spacer(Modifier.height(12.dp))
+                            Text("Проверяю, на паре ли сейчас…", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                         }
                     }
                 }
@@ -293,14 +411,16 @@ private fun TeacherDetail(ts: TeachersState, vm: MainViewModel) {
                 byDay.forEach { (date, list) ->
                     item(key = "d$date") {
                         Text(
-                            DAY_NAMES[date.dayOfWeek.value - 1] + ", " + dm(date) + if (date == LocalDate.now()) " · сегодня" else "",
+                            DAY_NAMES[date.dayOfWeek.value - 1] + ", " + dm(date) + if (date == today) " · сегодня" else "",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(start = 8.dp, top = 6.dp),
                         )
                     }
                     items(list.sortedBy { timeKey(it.start) }, key = { "l$date${it.start}${it.subject}${it.groups}" }) { l ->
-                        TeacherLessonCard(l) { vm.showOnMap(l.room) }
+                        val running = isRunning(l, today, nowMin)
+                        val progress = if (running) (nowMin - timeKey(l.start)).toFloat() / (endKey(l) - timeKey(l.start)) else 0f
+                        TeacherLessonCard(l, running, progress, if (running) endKey(l) - nowMin else 0) { vm.showOnMap(l.room) }
                     }
                 }
                 item {
@@ -316,17 +436,27 @@ private fun TeacherDetail(ts: TeachersState, vm: MainViewModel) {
 }
 
 @Composable
-private fun TeacherLessonCard(l: TeacherLesson, onMap: () -> Unit) {
+private fun TeacherLessonCard(l: TeacherLesson, isNow: Boolean, progress: Float, left: Int, onMap: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val red = changedColor()
     val inactive = l.cancelled || l.replaced || l.moved
-    GlassCard(Modifier.fillMaxWidth().alpha(if (inactive) 0.55f else 1f), shape = skinShape(22)) {
-        Row(Modifier.padding(16.dp)) {
+    val shape = skinShape(22)
+    GlassCard(
+        Modifier
+            .fillMaxWidth()
+            .alpha(if (inactive) 0.55f else 1f)
+            .then(if (isNow) Modifier.border(1.dp, cs.primary.copy(alpha = 0.6f), shape) else Modifier),
+        shape = shape,
+        strong = isNow,
+    ) {
+      Column(Modifier.padding(16.dp)) {
+        Row {
             Column(Modifier.width(56.dp)) {
-                Text(l.start, fontWeight = FontWeight.Medium)
-                Text(l.end, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                Text(l.start, fontFamily = Mono, fontWeight = FontWeight.Medium)
+                Text(l.end, style = MaterialTheme.typography.bodySmall, fontFamily = Mono, color = cs.onSurfaceVariant)
             }
             Column(Modifier.weight(1f)) {
+                if (isNow) Text("Сейчас", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium, color = cs.primary)
                 val loc = Campus.locate(l.room)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -363,5 +493,14 @@ private fun TeacherLessonCard(l: TeacherLesson, onMap: () -> Unit) {
                 mark?.let { Text(it, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium, color = red) }
             }
         }
+        if (isNow) {
+            Spacer(Modifier.height(12.dp))
+            ProgressBar(progress)
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                Text("до конца пары", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text(minutesText(left), style = MaterialTheme.typography.labelMedium, fontFamily = Mono)
+            }
+        }
+      }
     }
 }

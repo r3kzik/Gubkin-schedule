@@ -1014,7 +1014,7 @@ private fun RoomPlate(room: String, where: String?, changed: Boolean, oldRoom: S
 }
 
 @Composable
-private fun ProgressBar(progress: Float) {
+internal fun ProgressBar(progress: Float) {
     val cs = MaterialTheme.colorScheme
     val p by animateFloatAsState(progress.coerceIn(0f, 1f), tween(600, easing = Ease), label = "progress")
     Box(
