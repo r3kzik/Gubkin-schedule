@@ -114,6 +114,8 @@ data class TeachersState(
     val week: TeacherWeek? = null,
     /** Текущая неделя преподавателя: по ней видно, на паре ли он сейчас, даже когда листаешь другие недели. */
     val nowWeek: TeacherWeek? = null,
+    /** Расписание своей группы на ту же неделю — чтобы подписать «у вас пара / у вас окно». */
+    val myWeek: WeekSchedule? = null,
     val loadingWeek: Boolean = false,
     val error: String? = null,
 )
@@ -686,7 +688,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val monday = _state.value.teachers.monday
         teacherJob?.cancel()
         teacherJob = viewModelScope.launch {
-            updTeachers { it.copy(loadingWeek = true, error = null) }
+            val mine = withContext(Dispatchers.IO) { runCatching { repo.siteWeek(s.groupId, monday) }.getOrNull() }
+            updTeachers { it.copy(loadingWeek = true, error = null, myWeek = mine) }
             try {
                 val w = withContext(Dispatchers.IO) { repo.teacherWeek(t, monday, s) }
                 updTeachers {

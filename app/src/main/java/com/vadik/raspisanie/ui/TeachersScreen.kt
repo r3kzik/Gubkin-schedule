@@ -1,5 +1,7 @@
 package com.vadik.raspisanie.ui
 
+import com.vadik.raspisanie.data.WeekSchedule
+import com.vadik.raspisanie.data.Prefs
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,7 +87,7 @@ fun TeachersScreen(state: UiState, vm: MainViewModel) {
     val ts = state.teachers
     if (ts.selected != null) {
         BackHandler { vm.closeTeacher() }
-        TeacherDetail(ts, vm)
+        TeacherDetail(ts, vm, state.prefs, state.settings?.groupName)
         return
     }
     val q = normalizeSearch(ts.query)
@@ -296,7 +298,7 @@ private fun NowStatus(st: TeacherNow, partial: Boolean) {
 }
 
 @Composable
-private fun TeacherDetail(ts: TeachersState, vm: MainViewModel) {
+private fun TeacherDetail(ts: TeachersState, vm: MainViewModel, prefs: Prefs, myGroup: String?) {
     val t = ts.selected ?: return
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
@@ -420,7 +422,7 @@ private fun TeacherDetail(ts: TeachersState, vm: MainViewModel) {
                     items(list.sortedBy { timeKey(it.start) }, key = { "l$date${it.start}${it.subject}${it.groups}" }) { l ->
                         val running = isRunning(l, today, nowMin)
                         val progress = if (running) (nowMin - timeKey(l.start)).toFloat() / (endKey(l) - timeKey(l.start)) else 0f
-                        TeacherLessonCard(l, running, progress, if (running) endKey(l) - nowMin else 0) { vm.showOnMap(l.room) }
+                        TeacherLessonCard(l, running, progress, if (running) endKey(l) - nowMin else 0, mine(l, ts.myWeek, prefs, myGroup)) { vm.showOnMap(l.room) }
                     }
                 }
                 item {
@@ -435,8 +437,53 @@ private fun TeacherDetail(ts: TeachersState, vm: MainViewModel) {
     }
 }
 
+/** Что у меня в это время: подпись на паре преподавателя. */
+private sealed interface Mine {
+    /** Это и есть пара моей группы. */
+    data object Same : Mine
+    /** У меня в это время своя пара. */
+    data class Busy(val subject: String) : Mine
+    /** У меня окно — можно прийти. */
+    data object Free : Mine
+}
+
+private fun mine(l: TeacherLesson, my: WeekSchedule?, prefs: Prefs, myGroup: String?): Mine? {
+    if (my == null) return null
+    if (myGroup != null && l.groups.split(',').any { it.trim().equals(myGroup.trim(), ignoreCase = true) }) return Mine.Same
+    val s = timeKey(l.start)
+    val e = endKey(l)
+    val clash = my.lessonsOn(l.date)
+        .filter { !it.cancelled && !it.moved && prefs.concernsMe(it) }
+        .firstOrNull { o ->
+            val os = timeKey(o.start)
+            val oe = timeKey(o.end.ifBlank { o.start }).let { if (it <= os) os + 90 else it }
+            os < e && s < oe
+        }
+    return if (clash != null) Mine.Busy(clash.subject) else Mine.Free
+}
+
 @Composable
-private fun TeacherLessonCard(l: TeacherLesson, isNow: Boolean, progress: Float, left: Int, onMap: () -> Unit) {
+private fun MineLabel(m: Mine) {
+    val cs = MaterialTheme.colorScheme
+    val (text, color) = when (m) {
+        Mine.Same -> "Ваша пара" to cs.onSurfaceVariant
+        is Mine.Busy -> "У вас пара: ${m.subject}" to cs.onSurfaceVariant
+        Mine.Free -> "У вас окно — можно прийти" to cs.primary
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+        Box(
+            Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .then(if (m == Mine.Free) Modifier.background(cs.primary) else Modifier.border(1.dp, cs.onSurfaceVariant, CircleShape)),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, fontWeight = if (m == Mine.Free) FontWeight.Medium else null, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun TeacherLessonCard(l: TeacherLesson, isNow: Boolean, progress: Float, left: Int, mine: Mine?, onMap: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val red = changedColor()
     val inactive = l.cancelled || l.replaced || l.moved
@@ -491,6 +538,7 @@ private fun TeacherLessonCard(l: TeacherLesson, isNow: Boolean, progress: Float,
                     else -> null
                 }
                 mark?.let { Text(it, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium, color = red) }
+                if (mine != null && !inactive) MineLabel(mine)
             }
         }
         if (isNow) {
