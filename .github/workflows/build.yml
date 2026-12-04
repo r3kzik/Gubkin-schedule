@@ -1,8 +1,8 @@
-name: Сборка MyGub Beta
+name: Сборка MyGub
 
 on:
   push:
-    branches: [beta]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -58,30 +58,39 @@ jobs:
 
       - name: Переименовать APK
         if: steps.key.outputs.ok == 'true'
-        run: cp app/build/outputs/apk/release/app-release.apk mygub-beta.apk
+        run: cp app/build/outputs/apk/release/app-release.apk mygub.apk
 
       - name: Сохранить APK в сборке
         if: steps.key.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: mygub-beta-apk
-          path: mygub-beta.apk
+          name: mygub-apk
+          path: mygub.apk
 
       - name: Опубликовать релиз (удобно скачивать с телефона)
         if: steps.key.outputs.ok == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: beta-${{ github.run_number }}
-          name: MyGub Beta 2.6.${{ github.run_number }}
+          tag_name: build-${{ github.run_number }}
+          name: MyGub 2.6.${{ github.run_number }}
           body: |
-            Тестовая версия MyGub 2.6. Новое: в расписании преподавателя у каждой его пары подписано, что у вас в это время — «У вас окно — можно прийти», «У вас пара: …» или «Ваша пара». Удобно искать время, чтобы прийти переписать работу. Плюс статус «Сейчас на паре / пар нет» в карточке преподавателя.
+            Большое обновление MyGub 2.6.
 
-            Ставится рядом с основным приложением (отдельная иконка MyGub Beta) и может содержать ошибки. Скачайте **mygub-beta.apk** ниже — дальше приложение обновляется само: Настройки → Обновления.
+            **Новый вид.** Стиль «MyGub» по умолчанию: спокойная графитовая тема, хвойно-зелёный акцент, время и аудитории моноширинным шрифтом. У идущей пары — табличка с номером аудитории и полоска до конца. Без мигания, эмодзи и лишних анимаций. Остальные стили можно выбрать в настройках.
 
-            Оформление: стиль «MyGub» по методике unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. Шрифт JetBrains Mono — SIL Open Font License 1.1.
-          files: mygub-beta.apk
-          prerelease: true
-          make_latest: false
+            **Расписание.** Плашки перемен и обеда между парами, свои дела рядом с парами (репетитор, спорт, встречи), чётные и нечётные недели, счётчик пар в шапке.
+
+            **Пары.** Заметки и фото к паре. Домашку можно задать на любую будущую пару или на конкретную дату.
+
+            **Преподаватели.** Видно, на паре ли преподаватель прямо сейчас, а у каждой его пары подписано, что у вас в это время: «У вас окно — можно прийти», «У вас пара» или «Ваша пара». Удобно искать время, чтобы прийти переписать работу.
+
+            **Вкладка «Сервис».** Резервная копия и восстановление, экспорт пар в календарь телефона, утренняя сводка на день.
+
+            Скачайте **mygub.apk** ниже или обновитесь прямо в приложении: Настройки → Обновления.
+
+            Оформление сделано по методике unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. Шрифт JetBrains Mono — SIL Open Font License 1.1.
+          files: mygub.apk
+          make_latest: true
 
       - name: Нет ключа — релиз не опубликован
         if: steps.key.outputs.ok != 'true'
